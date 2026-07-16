@@ -1,8 +1,5 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+// ARYA — Prisma schema
+// Models: ProjectSubmission, Subscriber, ChangelogEntry
 
 generator client {
   provider = "prisma-client-js"
@@ -29,4 +26,50 @@ model Post {
   authorId  String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+// Project brief submissions from the ProjectForm
+model ProjectSubmission {
+  id               String   @id @default(cuid())
+  name             String
+  contact          String
+  projectType      String?
+  projectCondition String?
+  mainNeed         String?
+  features         String?
+  budget           String?
+  timeline         String?
+  reference        String?
+  notes            String?
+  status           String   @default("new") // new | read | contacted | archived
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+// Email subscribers from SubscribeToUpdates
+model Subscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  confirmed Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([confirmed])
+}
+
+// Changelog entries (admin-managed)
+model ChangelogEntry {
+  id        String   @id @default(cuid())
+  date      String // ISO date string (YYYY-MM-DD)
+  version   String
+  title     String
+  type      String   @default("note") // feature | fix | improve | note
+  notified  Boolean  @default(false) // whether subscribers were notified
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([date])
 }

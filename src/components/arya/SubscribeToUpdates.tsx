@@ -16,6 +16,8 @@ export function SubscribeToUpdates({ className }: { className?: string }) {
   const [email, setEmail] = useState("");
   const [saved, setSaved] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     try {
@@ -30,18 +32,41 @@ export function SubscribeToUpdates({ className }: { className?: string }) {
     }
   }, []);
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return;
+    setSubmitting(true);
     try {
-      localStorage.setItem(SUB_KEY, email);
+      // Save to localStorage as backup
+      try {
+        localStorage.setItem(SUB_KEY, email);
+      } catch {
+        /* ignore */
+      }
+      // Save to database via API
+      const res = await fetch("/api/subscribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      const data = await res.json();
+      if (data.ok) {
+        setSaved(true);
+        setSubmitted(true);
+        track("subscribe_submitted", { email_domain: email.split("@")[1] });
+        setTimeout(() => setSubmitted(false), 3000);
+      } else {
+        setError(data.error || "Gagal. Coba lagi.");
+        setTimeout(() => setError(""), 3000);
+      }
     } catch {
-      /* ignore */
+      // Network error — still save locally, allow mailto confirmation
+      setSaved(true);
+      setSubmitted(true);
+      track("subscribe_submitted", { email_domain: email.split("@")[1] });
+      setTimeout(() => setSubmitted(false), 3000);
     }
-    setSaved(true);
-    setSubmitted(true);
-    track("subscribe_submitted", { email_domain: email.split("@")[1] });
-    setTimeout(() => setSubmitted(false), 3000);
+    setSubmitting(false);
   }
 
   function handleUnsubscribe() {
@@ -106,14 +131,20 @@ export function SubscribeToUpdates({ className }: { className?: string }) {
             aria-label="Email untuk berlangganan update"
             className="h-10 w-full bg-cream px-3 font-sans text-sm nb-border-2 nb-shadow-sm placeholder:text-ink/40 focus:nb-shadow focus:-translate-x-0.5 focus:-translate-y-0.5"
           />
+          {error && (
+            <p role="alert" className="font-mono-label text-[10px] font-bold uppercase tracking-wider text-[var(--coral)]">
+              {error}
+            </p>
+          )}
           <button
             type="submit"
-            className="w-full bg-ink px-3 py-2.5 font-display text-xs font-bold uppercase tracking-wide text-cream nb-border-2 nb-shadow-sm nb-pressable-sm"
+            disabled={submitting}
+            className="w-full bg-ink px-3 py-2.5 font-display text-xs font-bold uppercase tracking-wide text-cream nb-border-2 nb-shadow-sm nb-pressable-sm disabled:opacity-60"
           >
-            Berlangganan
+            {submitting ? "Menyimpan..." : "Berlangganan"}
           </button>
           <p className="font-mono-label text-[9px] leading-relaxed text-ink/50">
-            Email disimpan lokal di browser. Konfirmasi via email untuk aktif.
+            Email disimpan di database + lokal. Konfirmasi via email untuk aktif.
           </p>
         </form>
       )}

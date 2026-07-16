@@ -5,17 +5,18 @@ import {
   type ProjectInquiryInput,
 } from "@/lib/project-inquiry";
 import { siteConfig } from "@/config/site";
+import { db } from "@/lib/db";
 
 export const runtime = "nodejs";
 
 /**
  * POST /api/project-inquiry
- * Validates the project inquiry form and returns a WhatsApp link
- * pre-filled with the submitted data.
+ * Validates the project inquiry form, saves it to the database, and returns
+ * a WhatsApp link pre-filled with the submitted data.
  *
- * No backend email/database is configured by default — the client
- * opens WhatsApp with a pre-filled message. This avoids faking a
- * successful submission.
+ * The submission is stored in the ProjectSubmission table so the admin
+ * dashboard can display it. The client also opens WhatsApp with a pre-filled
+ * message for immediate contact.
  */
 export async function POST(request: Request) {
   let body: ProjectInquiryInput;
@@ -34,6 +35,27 @@ export async function POST(request: Request) {
       { ok: false, error: "Validasi gagal.", fieldErrors: errors },
       { status: 422 }
     );
+  }
+
+  // Save to database
+  try {
+    await db.projectSubmission.create({
+      data: {
+        name: body.name,
+        contact: body.contact,
+        projectType: body.projectType || null,
+        projectCondition: body.projectCondition || null,
+        mainNeed: body.mainNeed || null,
+        features: body.features || null,
+        budget: body.budget || null,
+        timeline: body.timeline || null,
+        reference: body.reference || null,
+        notes: body.notes || null,
+      },
+    });
+  } catch (e) {
+    // Log but don't fail the request — WhatsApp link still works
+    console.error("Failed to save submission to DB:", e);
   }
 
   const message = buildProjectWhatsAppMessage(body);

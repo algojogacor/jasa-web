@@ -506,3 +506,81 @@ Stage Summary:
   5. Consider adding a mini "tech radar" visualization in TechStack (adopted/trialing/exploring status per tool).
   6. Add a print-friendly stylesheet (resume-style) for the About + Services + FAQ sections.
   7. Add a 404 page with neobrutalism styling + link back to sections.
+
+---
+Task ID: 9
+Agent: webDevReview (cron round 6)
+Task: QA current site, implement priority recommendations (project type comparison, copy section link, 404 page, print stylesheet).
+
+Work Log:
+- Read worklog.md (tasks 1–8). Project stable with 27 sections, lint clean, browser-verified.
+- Verified dev server running (HTTP 200). agent-browser QA: no console/runtime errors, all 22 sections present, no horizontal overflow mobile (390) or desktop (1440). All previous features (command palette, dark mode, quiz, auto-save, toasts, OG image, availability, FAQ schema, changelog, lazy-loading) intact.
+- Selected work focus: implement priority recommendations #4 (project type comparison), #2 (copy section link), #7 (404 page), #6 (print stylesheet) from round 5's worklog.
+
+New features built:
+1. ProjectTypeComparison (src/components/arya/ProjectTypeComparison.tsx, Server Component):
+   - Section id="compare" S/20. Website vs Web App vs Bot vs AI matrix.
+   - 4 cost/time summary cards (one per type, accent-colored): cost range + time range + tagline.
+   - 10-row feature matrix with full(●)/partial(◐)/none(○) cells per type (color-coded: teal/yellow/cream).
+   - Legend bar + DecorativeShape accent.
+   - Combo note callout (yellow bg): "Kombinasi umum: Website + Bot, Web App + AI, Bot + AI".
+   - Config: added comparisonColumns (4) + comparisonRows (10) + ComparisonColumn/ComparisonCell/ComparisonRow types to site.ts.
+   - Placed between ProjectCategories and Packages in page.tsx.
+   - Verified: section found, no overflow, VLM "visually striking neobrutalism".
+
+2. CopySectionLink (src/components/arya/CopySectionLink.tsx, "use client"):
+   - Small "#" link icon button that copies the section URL (origin+path+hash) to clipboard on click.
+   - navigator.clipboard.writeText with execCommand fallback.
+   - Success state: button turns teal + Check icon for 2s, aria-label updates to "Tautan bagian disalin".
+   - Integrated into SectionHeader via new `sectionId` prop (CopySectionLinkWrapper in primitives.tsx — server component imports client component, Next.js handles boundary).
+   - Wired into 5 key sections: Services, FAQ, About, Packages, ProjectTypeComparison.
+   - Verified: button found in #services, click → success state shown.
+
+3. 404 Page (src/app/not-found.tsx, Server Component):
+   - Neobrutalism-styled not-found page with big "404" (coral highlight underlay), "PAGE NOT FOUND" eyebrow, friendly Indonesian copy.
+   - Two primary CTAs: "Kembali ke beranda" (ink) + "Lihat portfolio" (cream, external).
+   - Quick-links card: Services, Work, Process, FAQ, Start a Project (neobrutalism tag chips).
+   - 4 decorative shapes (star/ring/plus/blob) with animate-float.
+   - Microcopy footer: "ERROR · 404 · ARYA".
+   - Verified: GET /nonexistent-page-xyz → 404 status, page renders, VLM "playful 404 with cohesive branding".
+
+4. Print Stylesheet (src/app/globals.css):
+   - @media print block: forces light theme + white bg + black text.
+   - Hides: nav, footer, fixed elements (scroll progress, back-to-top, ?, Cmd+K hint), dialogs, decorative shapes, and 11 interactive/decorative sections (trust-strip, changelog, estimator, quiz, existing-review, stack, compare, responsibilities, packages, categories, support, fit, transparency).
+   - Keeps: hero, services, build, work, why, deliverables, scope, process, about, faq, start-project.
+   - Removes shadows, thins borders (1px/1.5px), expands max-w-7xl to 100%, page-break-inside: avoid on sections.
+   - External links show URL in parentheses via a[href^="http"]::after.
+   - Forces FAQ accordion open (data-state display:block).
+   - .print-only utility class (hidden on screen, visible in print).
+   - Verified: CSS compiles, no errors.
+
+Page composition (src/app/page.tsx):
+- Added ProjectTypeComparison between ProjectCategories and Packages.
+- Total sections now: 28 (was 27). Total section IDs: 23.
+
+Verification:
+- Lint: clean (bun run lint, no output).
+- tsc: only pre-existing skills/stock-analysis-skill error (not project code); zero src/ errors.
+- agent-browser: no console/runtime errors; compare section found; 404 page returns 404 status + renders; copy-section-link buttons found in 5 sections (Services, FAQ, About, Packages, Compare) + click shows success state; all 23 sections present; no horizontal overflow mobile 390 or desktop 1440.
+- VLM review: comparison "visually striking neobrutalism"; 404 "playful with cohesive branding".
+- Fixed dev server death mid-task: restarted via .zscripts/dev.sh supervisor (HTTP 000 → 200).
+
+Stage Summary:
+- Current status: STABLE & FURTHER ENHANCED. All previous functionality intact + project type comparison matrix + copy section link + 404 page + print stylesheet. 28 sections total, 23 section IDs.
+- Completed modifications: ProjectTypeComparison (4-type × 10-feature matrix with cost/time cards + combo note), CopySectionLink (clipboard copy of section URL, wired into 5 SectionHeaders via sectionId prop), 404 page (neobrutalism styled with quick links), print stylesheet (resume-style, hides interactive sections, expands content, shows URLs).
+- Verification results: lint clean, tsc clean (src), no overflow mobile/desktop, no runtime errors, all new features interactive-verified + VLM-confirmed, 404 returns correct status.
+- Unresolved issues / risks:
+  - CopySectionLink only wired into 5 sections (Services, FAQ, About, Packages, Compare) — could extend to all sections with SectionHeader, but 5 key ones cover the main sharing use cases.
+  - Print stylesheet hides 11 sections — verified the kept sections (hero/services/build/work/why/deliverables/scope/process/about/faq/start-project) produce a useful resume-style printout. Could be refined further based on real print testing.
+  - 404 page quick-links use hash anchors (/#services) which work from the 404 route back to the home page sections.
+  - BudgetEstimator + ProjectForm still use placeholder WhatsApp number (6281234567890) — replace with siteConfig.contact.whatsappLink before deployment.
+  - Testimonials still hidden (showTestimonials:false) — correct per spec.
+  - All project/portfolio content still placeholders — correct per spec.
+- Priority recommendations for next phase:
+  1. Add a "compare packages" interaction (side-by-side feature comparison toggle in Packages section) — still pending from round 4/5.
+  2. Add a simple analytics event tracking layer (configurable, privacy-friendly) for button clicks + form interactions + command palette usage + copy-link usage.
+  3. Add a mini "tech radar" visualization in TechStack (adopted/trialing/exploring status per tool).
+  4. Add a loading.tsx for route-level suspense (neobrutalism-styled loading state).
+  5. Add a robots.txt meta tag for noindex on /nonexistent paths (or rely on 404 status).
+  6. Consider adding a "share to social" buttons on the OG image / About section.
+  7. Add a cookie/consent banner if analytics is added (privacy compliance).

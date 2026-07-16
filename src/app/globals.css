@@ -304,3 +304,107 @@
 ::-webkit-scrollbar-thumb:hover {
   background: var(--cobalt);
 }
+
+/* ---------------- Print stylesheet ---------------- */
+/* Resume-style print for About + Services + FAQ sections.
+   Hides interactive/decorative elements, expands content, uses black-on-white. */
+@media print {
+  /* Force light theme + white bg */
+  html, body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  /* Hide interactive/fixed elements */
+  nav,
+  footer,
+  [aria-label="Navigasi utama"],
+  [aria-label="Buka menu navigasi"],
+  [aria-label="Kembali ke atas"],
+  [aria-label="Tampilkan pintasan keyboard"],
+  [aria-label="Buka command palette"],
+  [data-sonner-toaster],
+  .fixed,
+  [role="dialog"],
+  [aria-hidden="true"] {
+    display: none !important;
+  }
+
+  /* Hide decorative sections not useful in print */
+  section#trust-strip,
+  section#changelog,
+  section#estimator,
+  section#quiz,
+  section#existing-review,
+  section#stack,
+  section#compare,
+  section#responsibilities,
+  section#packages,
+  section#categories,
+  section#support,
+  section#fit,
+  section#transparency {
+    display: none !important;
+  }
+
+  /* Remove shadows/borders that waste ink */
+  .nb-shadow,
+  .nb-shadow-sm,
+  .nb-shadow-lg,
+  .nb-shadow-cobalt,
+  .nb-shadow-yellow,
+  .nb-shadow-teal,
+  .nb-shadow-coral {
+    box-shadow: none !important;
+  }
+
+  /* Keep section borders thin for structure */
+  .nb-border-2 {
+    border-width: 1px !important;
+    border-color: #000 !important;
+  }
+  .nb-border-4 {
+    border-width: 1.5px !important;
+    border-color: #000 !important;
+  }
+
+  /* Expand containers */
+  .max-w-7xl {
+    max-width: 100% !important;
+  }
+
+  /* Section breaks */
+  section {
+    page-break-inside: avoid;
+    padding-top: 1rem !important;
+    padding-bottom: 1rem !important;
+  }
+
+  /* Headings: black, bold */
+  h1, h2, h3 {
+    color: #000 !important;
+    page-break-after: avoid;
+  }
+
+  /* Links: show URL in parentheses for external */
+  a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.8em;
+    color: #555;
+  }
+
+  /* FAQ answers: expand all (force open accordion) */
+  [data-state="collapsed"],
+  [data-state] {
+    display: block !important;
+  }
+
+  /* Show URL + date in footer */
+  .print-only {
+    display: block !important;
+  }
+}
+
+.print-only {
+  display: none;
+}

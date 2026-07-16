@@ -30,6 +30,7 @@ export function About() {
             <SectionHeader
               eyebrow="ABOUT"
               number="S/13"
+              sectionId="about"
               title={
                 <>
                   I BUILD THINGS <br className="hidden sm:block" />

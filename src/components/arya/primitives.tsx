@@ -1,5 +1,11 @@
 import { cn } from "@/lib/utils";
 import type { ReactNode } from "react";
+import { CopySectionLink } from "./CopySectionLink";
+
+/** Wrapper so CopySectionLink renders inside the server-component SectionHeader. */
+function CopySectionLinkWrapper({ id }: { id: string }) {
+  return <CopySectionLink id={id} />;
+}
 
 /* ---------------- DecorativeShape ---------------- */
 type ShapeKind = "circle" | "square" | "triangle" | "star" | "blob" | "cross" | "dot-grid" | "ring" | "plus";
@@ -115,6 +121,7 @@ export function SectionHeader({
   number,
   align = "left",
   className,
+  sectionId,
 }: {
   eyebrow?: string;
   title: ReactNode;
@@ -122,6 +129,8 @@ export function SectionHeader({
   number?: string;
   align?: "left" | "center";
   className?: string;
+  /** When provided, renders a copy-link button next to the eyebrow for sharing this section. */
+  sectionId?: string;
 }) {
   return (
     <div
@@ -142,6 +151,9 @@ export function SectionHeader({
             <span className="font-mono-label text-xs sm:text-sm font-semibold uppercase tracking-[0.18em] text-muted-foreground">
               {eyebrow}
             </span>
+          )}
+          {sectionId && (
+            <CopySectionLinkWrapper id={sectionId} />
           )}
         </div>
       )}

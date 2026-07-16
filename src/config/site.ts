@@ -646,6 +646,101 @@ export const responsibilityMatrix: ResponsibilityRow[] = [
   { task: "Konten update rutin (maintenance)", arya: "partial", client: "partial" },
 ];
 
+/* ---------------- Project type comparison ---------------- */
+export type ComparisonColumn = {
+  key: string;
+  name: string;
+  tagline: string;
+  accent: "cobalt" | "yellow" | "teal" | "coral";
+  costRange: string;
+  timeRange: string;
+};
+
+export type ComparisonCell = "full" | "partial" | "none" | "n/a";
+
+export type ComparisonRow = {
+  feature: string;
+  cells: Record<string, ComparisonCell>;
+};
+
+export const comparisonColumns: ComparisonColumn[] = [
+  {
+    key: "website",
+    name: "Website",
+    tagline: "Landing / company profile / katalog",
+    accent: "cobalt",
+    costRange: "Rp 2.5–8 jt",
+    timeRange: "5–14 hari",
+  },
+  {
+    key: "webapp",
+    name: "Web App",
+    tagline: "Dashboard / sistem internal / CRUD",
+    accent: "yellow",
+    costRange: "Rp 9–25 jt",
+    timeRange: "18–40 hari",
+  },
+  {
+    key: "bot",
+    name: "Bot",
+    tagline: "WhatsApp / Discord / Telegram",
+    accent: "teal",
+    costRange: "Rp 3.5–10 jt",
+    timeRange: "7–18 hari",
+  },
+  {
+    key: "ai",
+    name: "AI",
+    tagline: "Chatbot / knowledge-base / workflow",
+    accent: "coral",
+    costRange: "Rp 7–20 jt",
+    timeRange: "14–30 hari",
+  },
+];
+
+export const comparisonRows: ComparisonRow[] = [
+  {
+    feature: "Menampilkan informasi bisnis",
+    cells: { website: "full", webapp: "full", bot: "partial", ai: "partial" },
+  },
+  {
+    feature: "Mengelola data / transaksi",
+    cells: { website: "partial", webapp: "full", bot: "none", ai: "partial" },
+  },
+  {
+    feature: "Balasan otomatis 24/7",
+    cells: { website: "none", webapp: "partial", bot: "full", ai: "full" },
+  },
+  {
+    feature: "Menjawab dari dokumen/basis pengetahuan",
+    cells: { website: "none", webapp: "none", bot: "partial", ai: "full" },
+  },
+  {
+    feature: "Login & autentikasi user",
+    cells: { website: "partial", webapp: "full", bot: "none", ai: "partial" },
+  },
+  {
+    feature: "Notifikasi real-time",
+    cells: { website: "partial", webapp: "full", bot: "full", ai: "partial" },
+  },
+  {
+    feature: "Integrasi API pihak ketiga",
+    cells: { website: "partial", webapp: "full", bot: "full", ai: "full" },
+  },
+  {
+    feature: "Dashboard admin",
+    cells: { website: "partial", webapp: "full", bot: "partial", ai: "partial" },
+  },
+  {
+    feature: "Skala ke pengguna besar",
+    cells: { website: "full", webapp: "full", bot: "partial", ai: "partial" },
+  },
+  {
+    feature: "Biaya awal ringan",
+    cells: { website: "full", webapp: "none", bot: "full", ai: "partial" },
+  },
+];
+
 /* ---------------- Transparency ---------------- */
 export const transparencyPoints = [
   "WhatsApp automation dapat menggunakan koneksi web-based atau WhatsApp Business API resmi.",

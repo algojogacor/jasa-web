@@ -12,6 +12,7 @@ import { WhyArya } from "@/components/arya/WhyArya";
 import { ClientDeliverables } from "@/components/arya/ClientDeliverables";
 import { WhatIHandle } from "@/components/arya/WhatIHandle";
 import { ProjectCategories } from "@/components/arya/ProjectCategories";
+import { ProjectTypeComparison } from "@/components/arya/ProjectTypeComparison";
 import { Packages } from "@/components/arya/Packages";
 import { ResponsibilityMatrix } from "@/components/arya/ResponsibilityMatrix";
 import { Process } from "@/components/arya/Process";
@@ -85,6 +86,7 @@ export default function Home() {
         <ClientDeliverables />
         <WhatIHandle />
         <ProjectCategories />
+        <ProjectTypeComparison />
         <Packages />
         <ResponsibilityMatrix />
         <BudgetEstimator />

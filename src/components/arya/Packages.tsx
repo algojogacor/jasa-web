@@ -20,6 +20,7 @@ export function Packages() {
         <SectionHeader
           eyebrow="PACKAGE GUIDE"
           number="S/16"
+          sectionId="packages"
           title={
             <>
               BUKAN HARGA <br className="hidden sm:block" />

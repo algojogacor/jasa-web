@@ -36,6 +36,7 @@ export function FAQ() {
         <SectionHeader
           eyebrow="FAQ"
           number="S/14"
+          sectionId="faq"
           title={
             <>
               PERTANYAAN YANG <br className="hidden sm:block" />

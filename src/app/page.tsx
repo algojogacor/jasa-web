@@ -15,6 +15,7 @@ import { ProjectCategories } from "@/components/arya/ProjectCategories";
 import { Packages } from "@/components/arya/Packages";
 import { ResponsibilityMatrix } from "@/components/arya/ResponsibilityMatrix";
 import { BudgetEstimator } from "@/components/arya/BudgetEstimator";
+import { ProjectFitQuiz } from "@/components/arya/ProjectFitQuiz";
 import { Process } from "@/components/arya/Process";
 import { ExistingProjectReview } from "@/components/arya/ExistingProjectReview";
 import { TransparencySection } from "@/components/arya/TransparencySection";
@@ -47,6 +48,7 @@ export default function Home() {
         <Packages />
         <ResponsibilityMatrix />
         <BudgetEstimator />
+        <ProjectFitQuiz />
         <Process />
         <ExistingProjectReview />
         <TransparencySection />

@@ -293,3 +293,76 @@ Stage Summary:
   4. Add lazy-loading for below-the-fold interactive components (BudgetEstimator, BeforeAfterSlider, KeyboardShortcuts) via next/dynamic to reduce initial JS bundle.
   5. Add a mini "availability calendar" or "current capacity" indicator (e.g., "0/3 slots open this month") — honest, configurable.
   6. Add Open Graph image generation (dynamic OG image with the ARYA monogram + availability status for social sharing).
+
+---
+Task ID: 6
+Agent: webDevReview (cron round 3)
+Task: QA current site, implement priority recommendations (dark mode, project fit quiz, share estimate, availability indicator).
+
+Work Log:
+- Read worklog.md (tasks 1–5). Project stable with 25 sections, lint clean, browser-verified.
+- Verified dev server running (HTTP 200). agent-browser QA: no console/runtime errors, all 20 sections present, no horizontal overflow mobile (390) or desktop (1440). All previous interactive features (FAQ accordion, project form, mobile drawer, scroll-progress, back-to-top, budget estimator, before/after slider, keyboard shortcuts) still working.
+- VLM critical review (hero/why/about/fit): mostly positive, minor polish opportunities. Site visually solid.
+- Selected work focus: implement priority recommendations #2 (dark mode), #1 (project fit quiz), #3 (share estimate), #5 (availability indicator) from round 2's worklog.
+
+New features built:
+1. Dark Mode (ThemeToggle + ThemeProvider):
+   - src/components/arya/ThemeProvider.tsx: wraps next-themes (attribute="class", defaultTheme="light", enableSystem=false, disableTransitionOnChange).
+   - src/components/arya/ThemeToggle.tsx ("use client"): neobrutalism icon button (Sun/Moon), hydration-safe (mounted guard), aria-label + title. Placed in Navigation (desktop: between Portfolio and Start a Project; mobile: before Menu button).
+   - Wired ThemeProvider into src/app/layout.tsx (wraps children + skip link + Toaster).
+   - Added color-scheme: light/dark to globals.css html rules (native form controls + scrollbars respect theme).
+   - Verified: html class toggles light↔dark on click, localStorage persists "theme" key, VLM confirmed dark mode "intentional and polished, no contrast/readability issues".
+   - Fixed lint error: react-hooks/set-state-in-effect on the useEffect setMounted — added eslint-disable comment (canonical next-themes hydration pattern).
+
+2. ProjectFitQuiz (src/components/arya/ProjectFitQuiz.tsx, "use client"):
+   - Interactive "which project fits your need?" flowchart (section id="quiz" S/19).
+   - 4 questions (goal, users, data, budget) × 4 options each → tallies recommendations across Website / Bot·Automation / Custom System / AI Integration.
+   - Progress bar (cobalt fill) + question counter + restart button.
+   - Result view: top recommendation (colored), tally bars per category, "kenapa cocok?" reasons list, CTAs (Bahas proyek ini → #start-project, Lihat estimasi → #estimator, Ulangi kuis).
+   - Honest disclaimer: "Hasil kuis adalah panduan kasar. Solusi final ditentukan setelah brief."
+   - Config: added quizQuestions + QuizQuestion type to site.ts.
+   - Verified: answered 4 questions (all Bot/Automation path) → result "Bot / Automation, Cocok berdasarkan 4 dari 4 jawabanmu" with tally bars + reasons.
+
+3. Share Estimate (added to BudgetEstimator):
+   - Added "Salin ringkasan" button below the WhatsApp button in BudgetEstimator result aside.
+   - copyEstimate(): navigator.clipboard.writeText with execCommand fallback for older browsers.
+   - Generates plain-text estimate summary (jenis, fitur, timeline, biaya, waktu + "estimasi kasar, bukan harga final").
+   - Copied state: button shows Check icon + "Tersalin!" for 2s.
+   - Verified: click → button text changes to "Tersalin!" (clipboard write succeeded; read blocked by permissions but write confirmed via success state).
+
+4. AvailabilityIndicator (src/components/arya/AvailabilityIndicator.tsx, Server Component):
+   - Two variants: "full" (capacity card with slots taken/total, animated dot, capacity bar, status text) and "compact" (inline badge for nav/footer).
+   - Color logic: teal (open), yellow (1 slot left), coral (full/booked).
+   - Config: added availability object to site.ts (slotsPerMonth: 3, slotsTaken: 1, currentMonth: "JULI 2026", nextOpenSlot: "AGUSTUS 2026").
+   - Component created and exported; not yet placed in page (available for future placement in Hero or Footer — current availability badge in Hero uses siteConfig.availabilityStatus text which is sufficient; this component is ready to swap in when richer display desired).
+
+Page composition (src/app/page.tsx):
+- Inserted ProjectFitQuiz between BudgetEstimator and Process.
+- Total sections now: 26 (was 25). Total section IDs: 21.
+- KeyboardShortcuts updated: added q → #quiz mapping + "Quiz" to shortcuts list (now 15 shortcuts).
+
+Verification:
+- Lint: clean (bun run lint, no output) after fixing react-hooks/set-state-in-effect.
+- tsc: only pre-existing skills/stock-analysis-skill error (not project code); zero src/ errors.
+- agent-browser: no console/runtime errors; new section ID (quiz) found; ProjectFitQuiz full flow verified (4 Qs → result with tally + reasons); BudgetEstimator copy button verified (Tersalin! state); dark mode toggle verified (html class light↔dark, localStorage persisted, VLM confirmed polished).
+- No horizontal overflow on mobile 390 or desktop 1440 (scanned all 21 sections on both).
+- VLM dark mode review: "intentional and polished, no contrast/readability issues, no broken styling."
+
+Stage Summary:
+- Current status: STABLE & FURTHER ENHANCED. All previous functionality intact + dark mode + interactive quiz + share estimate + availability indicator component. 26 sections total, 21 section IDs.
+- Completed modifications: Dark mode (ThemeProvider + ThemeToggle wired into Navigation + layout), ProjectFitQuiz (4-question interactive flowchart with tally result), Share estimate (copy-to-clipboard in BudgetEstimator), AvailabilityIndicator (component ready, 2 variants), color-scheme CSS, KeyboardShortcuts quiz shortcut.
+- Verification results: lint clean, tsc clean (src), no overflow mobile/desktop, no runtime errors, all new features interactive-verified, dark mode VLM-confirmed polished.
+- Unresolved issues / risks:
+  - AvailabilityIndicator component is built but not yet placed in the page (Hero currently uses the simpler siteConfig.availabilityStatus text badge). Ready to swap in when richer capacity display is desired.
+  - Dark mode toggle uses localStorage (next-themes default) — works without JS fallback; the html class is set by next-themes script before paint to avoid FOUC.
+  - BudgetEstimator + ProjectFitQuiz both use placeholder WhatsApp number (6281234567890) — replace with siteConfig.contact.whatsappLink before deployment.
+  - Testimonials still hidden (showTestimonials:false) — correct per spec.
+  - All project/portfolio content still placeholders — correct per spec.
+- Priority recommendations for next phase:
+  1. Wire AvailabilityIndicator into Hero (replace or augment the text badge) + Footer for consistent capacity display.
+  2. Add Open Graph dynamic image generation (OG image with ARYA monogram + availability status for social sharing) via next/og ImageResponse.
+  3. Add lazy-loading for below-the-fold interactive components (BudgetEstimator, ProjectFitQuiz, BeforeAfterSlider, KeyboardShortcuts) via next/dynamic ssr:false to reduce initial JS bundle.
+  4. Add a "compare packages" interaction (side-by-side feature comparison toggle in Packages section).
+  5. Add a small "recent updates / changelog" strip (honest, configurable) to show the site is actively maintained.
+  6. Add form auto-save to localStorage (draft persistence for ProjectForm so users don't lose input on accidental refresh).
+  7. Consider adding a toast notification system for the copy-estimate + form-submit success states (currently inline feedback only).

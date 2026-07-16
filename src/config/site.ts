@@ -709,6 +709,149 @@ export const projectFit = {
   ],
 } as const;
 
+/* ---------------- Project fit quiz ---------------- */
+export type QuizQuestion = {
+  id: string;
+  question: string;
+  options: {
+    label: string;
+    recommendation: string;
+    reason: string;
+    accent: "cobalt" | "yellow" | "teal" | "coral";
+  }[];
+};
+
+export const quizQuestions: QuizQuestion[] = [
+  {
+    id: "goal",
+    question: "Apa tujuan utama proyekmu?",
+    options: [
+      {
+        label: "Online presence / informasi",
+        recommendation: "Website",
+        reason: "Landing page atau company profile cocok untuk menampilkan informasi bisnis.",
+        accent: "cobalt",
+      },
+      {
+        label: "Otomatisasi pekerjaan berulang",
+        recommendation: "Bot / Automation",
+        reason: "Bot atau workflow otomatis menghemat waktu operasional.",
+        accent: "teal",
+      },
+      {
+        label: "Sistem internal / pengelolaan data",
+        recommendation: "Custom System",
+        reason: "Dashboard atau web app khusus untuk alur kerja internal.",
+        accent: "yellow",
+      },
+      {
+        label: "Asisten cerdas / jawaban otomatis",
+        recommendation: "AI Integration",
+        reason: "Chatbot AI atau knowledge-base untuk support otomatis.",
+        accent: "coral",
+      },
+    ],
+  },
+  {
+    id: "users",
+    question: "Siapa pengguna utamanya?",
+    options: [
+      {
+        label: "Pengunjung umum / calon klien",
+        recommendation: "Website",
+        reason: "Fokus pada tampilan, SEO, dan konversi publik.",
+        accent: "cobalt",
+      },
+      {
+        label: "Tim internal / admin",
+        recommendation: "Custom System",
+        reason: "Fokus pada efisiensi operasional dan pengelolaan data.",
+        accent: "yellow",
+      },
+      {
+        label: "Pelanggan via chat (WA/Discord/Telegram)",
+        recommendation: "Bot / Automation",
+        reason: "Bot menjawab dan merutekan pertanyaan pelanggan 24/7.",
+        accent: "teal",
+      },
+      {
+        label: "Pengunjung yang butuh jawaban spesifik",
+        recommendation: "AI Integration",
+        reason: "AI chatbot menjawab dari basis pengetahuan Anda.",
+        accent: "coral",
+      },
+    ],
+  },
+  {
+    id: "data",
+    question: "Bagaimana kebutuhan datanya?",
+    options: [
+      {
+        label: "Statis / jarang berubah",
+        recommendation: "Website",
+        reason: "Konten yang diperbarui manual sesekali cukup dengan website.",
+        accent: "cobalt",
+      },
+      {
+        label: "Dinamis / banyak transaksi",
+        recommendation: "Custom System",
+        reason: "Database dan CRUD untuk data yang berubah terus-menerus.",
+        accent: "yellow",
+      },
+      {
+        label: "Pesan / notifikasi real-time",
+        recommendation: "Bot / Automation",
+        reason: "Bot memproses pesan dan notifikasi secara langsung.",
+        accent: "teal",
+      },
+      {
+        label: "Dokumen / basis pengetahuan",
+        recommendation: "AI Integration",
+        reason: "AI membaca dan menjawab dari dokumen Anda.",
+        accent: "coral",
+      },
+    ],
+  },
+  {
+    id: "budget",
+    question: "Perkiraan anggaran?",
+    options: [
+      {
+        label: "Ringan (< Rp 5 jt)",
+        recommendation: "Website",
+        reason: "Landing page sederhana masuk akal untuk anggaran awal.",
+        accent: "cobalt",
+      },
+      {
+        label: "Sedang (Rp 5–15 jt)",
+        recommendation: "Bot / Automation",
+        reason: "Bot atau automation memberi ROI cepat di rentang ini.",
+        accent: "teal",
+      },
+      {
+        label: "Menengah (Rp 15–30 jt)",
+        recommendation: "Custom System",
+        reason: "Sistem khusus dengan database & admin panel.",
+        accent: "yellow",
+      },
+      {
+        label: "Fleksibel (> Rp 30 jt)",
+        recommendation: "AI Integration",
+        reason: "Integrasi AI kompleks butuh investasi lebih, hasil lebih besar.",
+        accent: "coral",
+      },
+    ],
+  },
+];
+
+/* ---------------- Availability / capacity ---------------- */
+export const availability = {
+  slotsPerMonth: 3,
+  slotsTaken: 1,
+  currentMonth: "JULI 2026",
+  nextOpenSlot: "AGUSTUS 2026",
+} as const;
+
 /* ---------------- About ---------------- */
 export const about = {
   heading: "I BUILD THINGS FOR THE WEB.",

@@ -23,6 +23,7 @@ const sectionMap: Record<string, string> = {
   c: "#categories",
   r: "#responsibilities",
   m: "#estimator",
+  q: "#quiz",
 };
 
 /**
@@ -110,6 +111,7 @@ export function KeyboardShortcuts() {
     { keys: ["g", "p"], label: "Process" },
     { keys: ["g", "r"], label: "Responsibilities" },
     { keys: ["g", "m"], label: "Estimator" },
+    { keys: ["g", "q"], label: "Quiz" },
     { keys: ["g", "a"], label: "About" },
     { keys: ["g", "f"], label: "FAQ" },
     { keys: ["g", "e"], label: "Project form" },

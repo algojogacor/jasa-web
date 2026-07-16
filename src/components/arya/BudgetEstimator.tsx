@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowUpRight, RotateCcw, Clock, Wallet } from "lucide-react";
+import { ArrowUpRight, RotateCcw, Clock, Wallet, Copy, Check } from "lucide-react";
 import {
   estimateProjectTypes,
   estimateFeatures,
@@ -20,6 +20,7 @@ export function BudgetEstimator() {
   const [projectType, setProjectType] = useState(estimateProjectTypes[1].key);
   const [selectedFeatures, setSelectedFeatures] = useState<string[]>(["database", "wa"]);
   const [timeline, setTimeline] = useState<(typeof estimateTimelineOptions)[number]["key"]>("normal");
+  const [copied, setCopied] = useState(false);
 
   const result = useMemo(() => {
     const pt = estimateProjectTypes.find((p) => p.key === projectType)!;
@@ -58,6 +59,42 @@ export function BudgetEstimator() {
     setProjectType(estimateProjectTypes[1].key);
     setSelectedFeatures([]);
     setTimeline("normal");
+  }
+
+  const estimateText = `ARYA — Perkiraan Proyek
+Jenis: ${estimateProjectTypes.find((p) => p.key === projectType)?.label}
+Fitur: ${
+    estimateFeatures
+      .filter((f) => selectedFeatures.includes(f.key))
+      .map((f) => f.label)
+      .join(", ") || "—"
+  }
+Timeline: ${estimateTimelineOptions.find((t) => t.key === timeline)?.label}
+Perkiraan biaya: Rp ${result.costLow}–${result.costHigh} jt
+Perkiraan waktu: ${result.daysLow}–${result.daysHigh} hari
+
+(estimasi kasar, bukan harga final)`;
+
+  async function copyEstimate() {
+    try {
+      await navigator.clipboard.writeText(estimateText);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // fallback: select-and-copy via textarea
+      const ta = document.createElement("textarea");
+      ta.value = estimateText;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      } catch {
+        /* noop */
+      }
+      document.body.removeChild(ta);
+    }
   }
 
   const waMessage = encodeURIComponent(
@@ -255,14 +292,34 @@ export function BudgetEstimator() {
             </ul>
           </div>
 
-          <a
-            href={`https://wa.me/6281234567890?text=${waMessage}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 bg-ink px-4 py-4 font-display text-sm font-bold uppercase tracking-wide text-cream nb-border-2 nb-shadow nb-pressable-sm"
-          >
-            Kirim estimasi ke WhatsApp <ArrowUpRight className="h-4 w-4" aria-hidden />
-          </a>
+          <div className="flex flex-col gap-2">
+            <a
+              href={`https://wa.me/6281234567890?text=${waMessage}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 bg-ink px-4 py-4 font-display text-sm font-bold uppercase tracking-wide text-cream nb-border-2 nb-shadow nb-pressable-sm"
+            >
+              Kirim estimasi ke WhatsApp <ArrowUpRight className="h-4 w-4" aria-hidden />
+            </a>
+            <button
+              type="button"
+              onClick={copyEstimate}
+              aria-label="Salin ringkasan estimasi"
+              className="inline-flex items-center justify-center gap-2 bg-cream px-4 py-3 font-display text-xs font-bold uppercase tracking-wide text-ink nb-border-2 nb-shadow-sm nb-pressable-sm"
+            >
+              {copied ? (
+                <>
+                  <Check className="h-4 w-4 text-[var(--teal)]" strokeWidth={3} aria-hidden />
+                  Tersalin!
+                </>
+              ) : (
+                <>
+                  <Copy className="h-4 w-4" aria-hidden />
+                  Salin ringkasan
+                </>
+              )}
+            </button>
+          </div>
 
           <p className="font-mono-label text-[10px] leading-relaxed text-ink/60">
             {estimateDisclaimer}

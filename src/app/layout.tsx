@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Archivo, Space_Grotesk, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
+import { ThemeProvider } from "@/components/arya/ThemeProvider";
 import { siteConfig } from "@/config/site";
 
 const archivo = Archivo({
@@ -151,14 +152,16 @@ export default function RootLayout({
       <body
         className={`${archivo.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} antialiased bg-background text-foreground`}
       >
-        <a
-          href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-ink focus:text-cream focus:px-4 focus:py-2 focus:nb-border focus:nb-shadow focus:font-mono-label focus:text-sm"
-        >
-          Lewati ke konten utama
-        </a>
-        {children}
-        <Toaster />
+        <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} disableTransitionOnChange>
+          <a
+            href="#main-content"
+            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-ink focus:text-cream focus:px-4 focus:py-2 focus:nb-border focus:nb-shadow focus:font-mono-label focus:text-sm"
+          >
+            Lewati ke konten utama
+          </a>
+          {children}
+          <Toaster />
+        </ThemeProvider>
       </body>
     </html>
   );

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Menu, X, ArrowUpRight } from "lucide-react";
 import { navLinks, siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
+import { ThemeToggle } from "./ThemeToggle";
 
 export function Navigation() {
   const [open, setOpen] = useState(false);
@@ -110,6 +111,7 @@ export function Navigation() {
             >
               Portfolio <ArrowUpRight className="h-4 w-4" aria-hidden />
             </a>
+            <ThemeToggle />
             <a
               href="#start-project"
               className="inline-flex items-center gap-1 bg-ink px-4 py-2.5 font-display text-sm font-bold uppercase tracking-wide text-cream nb-border-2 nb-shadow nb-pressable-sm"
@@ -118,7 +120,10 @@ export function Navigation() {
             </a>
           </div>
 
-          {/* Mobile trigger */}
+          {/* Mobile right side: theme toggle + menu trigger */}
+          <div className="flex items-center gap-2 lg:hidden">
+            <ThemeToggle />
+            {/* Mobile trigger */}
           <button
             type="button"
             onClick={() => setOpen(true)}
@@ -130,6 +135,7 @@ export function Navigation() {
             <Menu className="h-5 w-5" aria-hidden />
             <span>Menu</span>
           </button>
+          </div>
         </nav>
       </header>
 

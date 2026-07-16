@@ -49,31 +49,39 @@ export function BuildIndex() {
                   onFocus={() => setActiveIndex(i)}
                   onClick={() => setActiveIndex(i)}
                   aria-expanded={isActive}
-                  className="group flex w-full items-center gap-4 py-4 text-left sm:py-5"
+                  className="group flex w-full items-center gap-3 py-4 text-left sm:gap-4 sm:py-5"
                 >
                   <span
                     className={cn(
                       "font-mono-label text-xs font-bold tabular-nums transition-colors sm:text-sm",
-                      isActive ? "text-[var(--cobalt)]" : "text-ink/50"
+                      isActive ? "text-[var(--cobalt)]" : "text-ink/60"
                     )}
                   >
                     {item.index}
                   </span>
                   <span
                     className={cn(
-                      "font-display text-xl font-extrabold uppercase tracking-tight transition-all duration-150 sm:text-2xl md:text-3xl",
+                      "font-display text-lg font-extrabold uppercase tracking-tight transition-all duration-150 sm:text-2xl md:text-3xl",
                       isActive
                         ? "translate-x-1 text-ink"
-                        : "text-ink/55 group-hover:translate-x-1 group-hover:text-ink"
+                        : "text-ink/70 group-hover:translate-x-1 group-hover:text-ink"
                     )}
                   >
                     {item.name}
                   </span>
                   <span
+                    className={cn(
+                      "ml-auto hidden font-mono-label text-[9px] font-bold uppercase tracking-wider transition-opacity sm:inline",
+                      isActive ? "text-ink/60 opacity-100" : "text-ink/40 opacity-0 group-hover:opacity-100"
+                    )}
+                  >
+                    {item.category}
+                  </span>
+                  <span
                     aria-hidden
                     className={cn(
-                      "ml-auto h-2.5 w-2.5 shrink-0 rounded-full transition-all",
-                      isActive ? "scale-125 bg-[var(--coral)]" : "bg-ink/20"
+                      "h-2.5 w-2.5 shrink-0 rounded-full transition-all",
+                      isActive ? "scale-125 bg-[var(--coral)]" : "bg-ink/25 group-hover:bg-ink/40"
                     )}
                     style={{ border: "2px solid var(--ink)" }}
                   />
@@ -118,6 +126,33 @@ export function BuildIndex() {
               <p className="mt-1 text-sm font-semibold text-ink">{active.useCase}</p>
             </div>
           </div>
+
+          {/* Meta footer */}
+          <div className="mt-5 grid grid-cols-2 gap-0 nb-border-2 bg-cream">
+            <div className="border-r-2 border-ink p-2.5" style={{ borderRight: "2px solid var(--ink)" }}>
+              <p className="font-mono-label text-[9px] font-bold uppercase tracking-wider text-ink/50">
+                Output
+              </p>
+              <p className="mt-0.5 font-display text-xs font-bold uppercase text-ink">
+                {active.category === "Website" ? "Live site" : active.category === "System" ? "Web app" : active.category === "Bot" ? "Running bot" : active.category === "AI" ? "AI feature" : "Workflow"}
+              </p>
+            </div>
+            <div className="p-2.5">
+              <p className="font-mono-label text-[9px] font-bold uppercase tracking-wider text-ink/50">
+                Layanan
+              </p>
+              <p className="mt-0.5 font-display text-xs font-bold uppercase text-ink">
+                {active.category === "Website" ? "01 / 02" : active.category === "System" ? "01 / 05" : active.category === "Bot" ? "03" : active.category === "AI" ? "04" : "05"}
+              </p>
+            </div>
+          </div>
+
+          <a
+            href="#start-project"
+            className="mt-4 inline-flex w-full items-center justify-center gap-2 bg-ink px-4 py-3 font-display text-xs font-bold uppercase tracking-wide text-cream nb-border-2 nb-shadow-sm nb-pressable-sm"
+          >
+            Bahas proyek ini ↗
+          </a>
         </aside>
       </div>
     </Section>

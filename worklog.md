@@ -135,3 +135,79 @@ Stage Summary:
 - Config flags working: showTestimonials=false hides section; availabilityStatus configurable.
 - All placeholder content clearly marked. Replace [NAMA PROYEK], whatsapp number, email, socials in src/config/site.ts before deployment.
 - Next phase (cron webDevReview): add more visual details, more polish, possibly real project content.
+
+---
+Task ID: 4
+Agent: webDevReview (cron round 1)
+Task: QA current site via agent-browser, fix issues, add styling details + new features.
+
+Work Log:
+- Read worklog.md (tasks 1, 2-A, 2-B, 3). Project was stable: 21 sections, neobrutalism, lint clean, browser-verified.
+- Verified dev server running (HTTP 200, PID 4002/4004 via .zscripts/dev.sh supervisor).
+- agent-browser QA (desktop 1440 + mobile 390): no console/runtime errors. All 18 section IDs present (top, services, stack, build, work, why, deliverables, scope, categories, packages, process, existing-review, transparency, support, fit, about, faq, start-project). Verified FAQ accordion, project form WhatsApp flow, mobile drawer, portfolio external links (all rel=noopener noreferrer target=_blank), testimonials hidden, no horizontal overflow mobile/desktop.
+- VLM critical review (4 section screenshots): identified improvement areas — hero illustration sparse, services icons too small/generic, build-index detail panel empty space + low inactive-item contrast, selected-work View Project button understated.
+
+Polish & fixes applied:
+1. Hero (src/components/arya/Hero.tsx):
+   - Availability badge: bg-cream → bg-ink with cream text for high contrast; added animate-ping teal dot for "live" feel.
+   - Hero intro label: text-ink/70 → text-ink (full contrast).
+   - Added mini-stats row (1:1 direct dev / 5 service areas / ∞ scope clarity) — honest, no fake numbers, neobrutalism 3-col grid with ink dividers.
+   - Enriched browser-window mockup: added yellow accent block, 3-color cobalt/teal/coral preview tiles, full-width CTA bar.
+   - Added 3rd floating chip "24/7 bot" (lg only) with staggered animation-delay; existing chips now animate-float.
+2. Services (src/components/arya/Services.tsx):
+   - Replaced generic lucide icons (AppWindow/RefreshCw/Bot/Sparkles/Link2) with 5 custom hand-drawn neobrutalism SVG icons (ServiceIcon component): detailed browser window with traffic lights + content blocks, dual-arrow refresh with center node, bot with antenna/arms/status lights, AI spark with crosshair, API link with two connected nodes.
+   - Icon container: h-16 → h-20/h-24 (bigger). Added big ghost index number (text-[8rem]/[10rem] text-ink/10) behind icon for depth.
+   - Example tags: every 4th tag now uses the service's accent color (visual rhythm instead of all-cream).
+   - Index label: "/ 01" format for technical feel.
+3. BuildIndex (src/components/arya/BuildIndex.tsx):
+   - Inactive item contrast: text-ink/55 → text-ink/70; number text-ink/50 → text-ink/60.
+   - Added per-row category label (hidden on mobile, shows on hover/active) for density.
+   - Active dot: bg-ink/20 → bg-ink/25 with group-hover bg-ink/40.
+   - Detail panel: added meta footer (2-col grid: OUTPUT type + LAYANAN service number) + full-width "Bahas proyek ini ↗" CTA → #start-project.
+4. SelectedWork (src/components/arya/SelectedWork.tsx):
+   - SideProject View Project: small underline link → full-width prominent ink button (nb-border-2 nb-shadow-sm nb-pressable-sm).
+
+New features added:
+5. ScrollProgress (src/components/arya/ScrollProgress.tsx, "use client"):
+   - Sticky top scroll-progress bar (cobalt fill, 1.5px height, width tracks scroll %).
+   - Back-to-top button (bottom-right, appears after 600px scroll, ink bg, ArrowUp icon, smooth scroll on click).
+   - Verified: opacity 0 at top, opacity 1 when scrolled; click returns scrollY to 0.
+6. TechStack (src/components/arya/TechStack.tsx, Server Component):
+   - New section id="stack" S/04, inverted (ink bg, cream text) for visual rhythm break.
+   - Honest tool catalogue (NOT logo grid): 20 tools across 5 categories (Frontend/Backend/Bot/AI/Infra), each as a chip colored by category.
+   - Legend bar + 5-column grid (1-col mobile) of category cards with item counts + colored bullet lists.
+   - Closes with PRINSIP MonoTag: "Pilih teknologi yang pas untuk masalahnya—bukan yang sedang tren."
+   - Config: added techStack + TechItem type to site.ts.
+7. Packages (src/components/arya/Packages.tsx, Server Component):
+   - New section id="packages" S/16, transparent package guide (NOT exact pricing — estimates after brief).
+   - 3 tiers: STARTER (teal), BUILD (yellow, highlighted, md:-translate-y-3, ★ POPULAR tag, nb-shadow-cobalt), CUSTOM (coral, inverted ink bg).
+   - Each: name, label, tagline, includes checklist (custom Check in nb-border-2 square), note callout. CTA "MINTA ESTIMASI" → #start-project.
+   - Config: added packages + Package type to site.ts.
+
+Page composition (src/app/page.tsx):
+- Added ScrollProgress (renders above Navigation, fixed).
+- Inserted TechStack between Services and BuildIndex.
+- Inserted Packages between ProjectCategories and Process.
+- Total sections now: 23 (was 21).
+
+Verification:
+- Lint: clean (bun run lint, no output).
+- tsc: only pre-existing skills/stock-analysis-skill error (not project code); zero src/ errors.
+- agent-browser: no console/runtime errors; new section IDs (stack, packages) found; scroll-progress + back-to-top work; no horizontal overflow on mobile 390 (scanned all 18 sections) or desktop 1440 (scanned all 18 sections).
+- VLM second review (5 screenshots): hero/services/stack/packages/build all render with intended neobrutalism. (Note: VLM cannot see animation in static screenshots, so "animated badge" reads as static — the animate-ping IS in the DOM/CSS.)
+
+Stage Summary:
+- Current status: STABLE & ENHANCED. All previous functionality intact + 3 new feature components + 4 polished sections. 23 sections total.
+- Completed modifications: Hero polish (badge contrast, mini-stats, richer illustration, floating chips), Services custom SVG icons + ghost indices, BuildIndex denser detail panel + contrast fix, SelectedWork prominent CTA, ScrollProgress, TechStack, Packages.
+- Verification results: lint clean, tsc clean (src), no overflow mobile/desktop, no runtime errors, new features interactive-verified.
+- Unresolved issues / risks:
+  - VLM noted CUSTOM package tier's dark bg "feels inconsistent" — this is INTENTIONAL (matches ProjectCategories Experimental inverted treatment for brand consistency), not a bug.
+  - Testimonials still hidden (showTestimonials:false) — correct per spec until real testimonials exist.
+  - All project/portfolio content still placeholders ([NAMA PROYEK] etc.) — correct per spec until real data supplied.
+- Priority recommendations for next phase:
+  1. Add a "project budget calculator" interactive widget (estimator based on project type + features + timeline → rough range). Honest, clearly marked as estimate.
+  2. Add a comparison table: "What Arya handles vs what client handles" (responsibility matrix) — clarifies expectations.
+  3. Add keyboard shortcuts overlay (press ? to show available shortcuts: Esc, /, g+section keys).
+  4. Add a "before/after" slider component for the ExistingProjectReview section (interactive redesign demo).
+  5. Consider adding a small blog/notes teaser section (1-3 recent posts) to build SEO + trust — only if real content exists.
+  6. Performance: consider lazy-loading below-the-fold section illustrations with next/dynamic to reduce initial JS.

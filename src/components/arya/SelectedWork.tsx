@@ -222,12 +222,12 @@ function SideProject({ project }: { project: Project }) {
             </MonoTag>
           ))}
         </div>
-        <div className="mt-auto pt-2">
+        <div className="mt-auto flex items-center gap-2 pt-3">
           <a
             href={project.href}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 font-display text-sm font-bold uppercase text-ink nb-underline"
+            className="inline-flex flex-1 items-center justify-center gap-1.5 bg-ink px-4 py-3 font-display text-xs font-bold uppercase tracking-wide text-cream nb-border-2 nb-shadow-sm nb-pressable-sm"
           >
             View Project <ArrowUpRight className="h-4 w-4" aria-hidden />
           </a>

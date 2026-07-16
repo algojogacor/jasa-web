@@ -29,14 +29,17 @@ export function Hero() {
         {/* Left column */}
         <div className="flex flex-col gap-6">
           <div className="flex flex-wrap items-center gap-3">
-            <span className="inline-flex items-center gap-2 bg-cream px-3 py-1.5 font-mono-label text-xs font-bold uppercase tracking-wider nb-border-2 nb-shadow-sm">
+            <span className="inline-flex items-center gap-2 bg-ink px-3 py-2 font-mono-label text-xs font-bold uppercase tracking-wider text-cream nb-border-2 nb-shadow-sm">
               <span
                 aria-hidden
-                className="inline-block h-2.5 w-2.5 rounded-full bg-[var(--teal)]"
-              />
+                className="relative inline-flex h-2.5 w-2.5"
+              >
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--teal)] opacity-60" />
+                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[var(--teal)]" />
+              </span>
               {siteConfig.availabilityStatus}
             </span>
-            <span className="font-mono-label text-xs font-semibold uppercase tracking-[0.18em] text-ink/70">
+            <span className="font-mono-label text-xs font-bold uppercase tracking-[0.18em] text-ink">
               {hero.intro}
             </span>
           </div>
@@ -87,6 +90,28 @@ export function Hero() {
               </MonoTag>
             ))}
           </div>
+
+          {/* Mini trust row — honest, no fake numbers */}
+          <div className="mt-2 grid grid-cols-3 gap-0 nb-border-2 nb-shadow-sm bg-[var(--surface)]">
+            <div className="border-r-2 border-ink p-3 sm:p-4" style={{ borderRight: "2px solid var(--ink)" }}>
+              <p className="font-display text-2xl font-black leading-none sm:text-3xl">1:1</p>
+              <p className="mt-1 font-mono-label text-[9px] font-bold uppercase tracking-wider text-ink/60 sm:text-[10px]">
+                Direct dev
+              </p>
+            </div>
+            <div className="border-r-2 border-ink p-3 sm:p-4" style={{ borderRight: "2px solid var(--ink)" }}>
+              <p className="font-display text-2xl font-black leading-none sm:text-3xl">5</p>
+              <p className="mt-1 font-mono-label text-[9px] font-bold uppercase tracking-wider text-ink/60 sm:text-[10px]">
+                Service areas
+              </p>
+            </div>
+            <div className="p-3 sm:p-4">
+              <p className="font-display text-2xl font-black leading-none sm:text-3xl">∞</p>
+              <p className="mt-1 font-mono-label text-[9px] font-bold uppercase tracking-wider text-ink/60 sm:text-[10px]">
+                Scope clarity
+              </p>
+            </div>
+          </div>
         </div>
 
         {/* Right column: illustration */}
@@ -122,12 +147,20 @@ function HeroIllustration() {
             </span>
           </div>
           <div className="space-y-2 p-3">
-            <div className="h-5 w-2/3 bg-ink" />
+            <div className="flex items-center gap-1.5">
+              <div className="h-5 w-2/3 bg-ink" />
+              <span className="ml-auto h-5 w-10 bg-[var(--yellow)] nb-border-2" />
+            </div>
             <div className="h-3 w-full bg-ink/20" />
             <div className="h-3 w-5/6 bg-ink/20" />
+            <div className="grid grid-cols-3 gap-1.5 pt-1">
+              <div className="h-8 bg-[var(--cobalt)] nb-border-2" />
+              <div className="h-8 bg-[var(--teal)] nb-border-2" />
+              <div className="h-8 bg-[var(--coral)] nb-border-2" />
+            </div>
             <div className="flex gap-2 pt-1">
-              <div className="h-7 w-24 bg-[var(--cobalt)] nb-border-2" />
-              <div className="h-7 w-20 bg-cream nb-border-2" />
+              <div className="h-7 flex-1 bg-ink nb-border-2" />
+              <div className="h-7 w-16 bg-cream nb-border-2" />
             </div>
           </div>
         </div>
@@ -234,16 +267,24 @@ function HeroIllustration() {
 
       {/* Floating decorative chips */}
       <div
-        className="absolute -left-3 top-6 hidden rotate-[-8deg] bg-ink px-3 py-1.5 font-mono-label text-[10px] font-bold uppercase text-cream nb-border-2 nb-shadow-sm sm:block"
+        className="absolute -left-3 top-6 hidden rotate-[-8deg] bg-ink px-3 py-1.5 font-mono-label text-[10px] font-bold uppercase text-cream nb-border-2 nb-shadow-sm sm:block animate-float"
         aria-hidden
       >
         build → ship
       </div>
       <div
-        className="absolute -right-2 bottom-8 hidden rotate-[6deg] bg-[var(--teal)] px-3 py-1.5 font-mono-label text-[10px] font-bold uppercase text-ink nb-border-2 nb-shadow-sm sm:block"
+        className="absolute -right-2 bottom-8 hidden rotate-[6deg] bg-[var(--teal)] px-3 py-1.5 font-mono-label text-[10px] font-bold uppercase text-ink nb-border-2 nb-shadow-sm sm:block animate-float"
+        style={{ animationDelay: "1.2s" } as React.CSSProperties}
         aria-hidden
       >
         v1.0 shipped
+      </div>
+      <div
+        className="absolute -right-3 top-1/3 hidden rotate-[10deg] bg-[var(--coral)] px-2.5 py-1 font-mono-label text-[9px] font-bold uppercase text-ink nb-border-2 nb-shadow-sm lg:block animate-float"
+        style={{ animationDelay: "0.6s" } as React.CSSProperties}
+        aria-hidden
+      >
+        24/7 bot
       </div>
       <DecorativeShape
         kind="blob"

@@ -82,6 +82,96 @@ export const trustStrip = {
   subtext: "DIRECT COMMUNICATION. CLEAR SCOPE. REALISTIC DELIVERY.",
 } as const;
 
+/* ---------------- Tech stack band ---------------- */
+export type TechItem = { name: string; category: "Frontend" | "Backend" | "Bot" | "AI" | "Infra" };
+export const techStack: TechItem[] = [
+  { name: "Next.js", category: "Frontend" },
+  { name: "React", category: "Frontend" },
+  { name: "TypeScript", category: "Frontend" },
+  { name: "Tailwind CSS", category: "Frontend" },
+  { name: "Node.js", category: "Backend" },
+  { name: "Prisma", category: "Backend" },
+  { name: "SQLite / Postgres", category: "Backend" },
+  { name: "REST API", category: "Backend" },
+  { name: "WhatsApp API", category: "Bot" },
+  { name: "Discord.js", category: "Bot" },
+  { name: "Telegram Bot API", category: "Bot" },
+  { name: "Socket.IO", category: "Bot" },
+  { name: "LLM API", category: "AI" },
+  { name: "RAG Pipeline", category: "AI" },
+  { name: "Vector Search", category: "AI" },
+  { name: "Prompt Workflow", category: "AI" },
+  { name: "Vercel", category: "Infra" },
+  { name: "Cloudflare", category: "Infra" },
+  { name: "GitHub Actions", category: "Infra" },
+  { name: "Caddy", category: "Infra" },
+];
+
+/* ---------------- Pricing / package guide ---------------- */
+export type Package = {
+  key: string;
+  name: string;
+  label: string;
+  tagline: string;
+  includes: string[];
+  note: string;
+  accent: "teal" | "yellow" | "coral";
+  highlighted?: boolean;
+};
+
+export const packages: Package[] = [
+  {
+    key: "starter",
+    name: "STARTER",
+    label: "WEBSITE / LANDING",
+    tagline: "Untuk kebutuhan online presence yang jelas dan cepat.",
+    includes: [
+      "Landing page atau website sederhana",
+      "Responsif desktop & mobile",
+      "Basic SEO & metadata",
+      "Form kontak / WhatsApp",
+      "Deployment ke hosting",
+      "Bug-fix warranty singkat",
+    ],
+    note: "Biaya domain & hosting terpisah. Estimasi setelah brief.",
+    accent: "teal",
+  },
+  {
+    key: "build",
+    name: "BUILD",
+    label: "SYSTEM / BOT / INTEGRATION",
+    tagline: "Untuk custom system, bot, dashboard, atau integrasi API.",
+    includes: [
+      "Ruang lingkup & arsitektur",
+      "Frontend + backend sesuai kebutuhan",
+      "Database & API integration",
+      "Bot atau automation flow",
+      "Testing sebelum launch",
+      "Dokumentasi dasar & handover",
+      "Garansi bug-fix lebih panjang",
+    ],
+    note: "Biaya API, model AI, dan layanan pihak ketiga umumnya terpisah.",
+    accent: "yellow",
+    highlighted: true,
+  },
+  {
+    key: "custom",
+    name: "CUSTOM",
+    label: "COMPLEX / EXPERIMENTAL",
+    tagline: "Untuk proyek kompleks yang butuh technical review dulu.",
+    includes: [
+      "Technical review & explorasi",
+      "Arsitektur multi-sistem",
+      "Integrasi AI / automation lanjut",
+      "Proof of concept bila perlu",
+      "Timeline bertahap",
+      "Dokumentasi teknis menyeluruh",
+    ],
+    note: "Harga & waktu ditentukan setelah pemeriksaan awal.",
+    accent: "coral",
+  },
+];
+
 /* ---------------- Services ---------------- */
 export type Service = {
   index: string;

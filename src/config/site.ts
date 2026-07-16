@@ -948,3 +948,46 @@ export const footer = {
     { label: "FAQ", href: "#faq" },
   ],
 } as const;
+
+/* ---------------- Changelog / recent updates ---------------- */
+export type ChangelogEntry = {
+  date: string; // ISO date string
+  version: string;
+  title: string;
+  type: "feature" | "fix" | "improve" | "note";
+};
+
+export const changelog: ChangelogEntry[] = [
+  {
+    date: "2026-07-16",
+    version: "v1.4",
+    title: "Command palette (Cmd+K), FAQ schema, changelog strip",
+    type: "feature",
+  },
+  {
+    date: "2026-07-16",
+    version: "v1.3",
+    title: "Dark mode, project fit quiz, share estimate, OG image",
+    type: "feature",
+  },
+  {
+    date: "2026-07-16",
+    version: "v1.2",
+    title: "Budget estimator, responsibility matrix, before/after slider",
+    type: "feature",
+  },
+  {
+    date: "2026-07-16",
+    version: "v1.1",
+    title: "Scroll progress, tech stack, packages, keyboard shortcuts",
+    type: "feature",
+  },
+  {
+    date: "2026-07-16",
+    version: "v1.0",
+    title: "Initial launch — 21 sections, neobrutalism design system",
+    type: "note",
+  },
+];
+
+export const showChangelog = true;

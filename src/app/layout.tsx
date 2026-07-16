@@ -3,7 +3,7 @@ import { Archivo, Space_Grotesk, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { ThemeProvider } from "@/components/arya/ThemeProvider";
-import { siteConfig } from "@/config/site";
+import { siteConfig, faq } from "@/config/site";
 
 const archivo = Archivo({
   variable: "--font-archivo",
@@ -132,6 +132,20 @@ const structuredData = {
       url: siteUrl,
       name: siteConfig.name,
       inLanguage: "id-ID",
+    },
+    {
+      "@type": "FAQPage",
+      "@id": `${siteUrl}/#faq`,
+      url: `${siteUrl}/#faq`,
+      inLanguage: "id-ID",
+      mainEntity: faq.map((item) => ({
+        "@type": "Question",
+        name: item.q,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: item.a,
+        },
+      })),
     },
   ],
 };

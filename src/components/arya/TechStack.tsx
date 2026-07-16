@@ -10,10 +10,16 @@ const categoryColor: Record<TechItem["category"], string> = {
   Infra: "var(--ink)",
 };
 
+const statusMeta: Record<TechItem["status"], { label: string; symbol: string; title: string }> = {
+  adopted: { label: "Adopted", symbol: "●", title: "Dipakai aktif di proyek" },
+  trialing: { label: "Trialing", symbol: "◐", title: "Sedang diuji di beberapa proyek" },
+  exploring: { label: "Exploring", symbol: "○", title: "Dieksplorasi, belum dipakai produksi" },
+};
+
 /**
- * TechStack — honest tool catalogue grouped by category.
- * NOT a logo grid (avoids fake client logos). Each tool is a neobrutalism chip
- * colored by its category, with a short intro and a legend.
+ * TechStack — honest tool catalogue grouped by category + tech radar status.
+ * NOT a logo grid (avoids fake client logos). Each tool shows category color +
+ * adoption status (adopted/trialing/exploring) for transparency.
  */
 export function TechStack() {
   const categories: TechItem["category"][] = ["Frontend", "Backend", "Bot", "AI", "Infra"];
@@ -36,13 +42,13 @@ export function TechStack() {
           </h2>
           <p className="max-w-2xl text-base leading-relaxed text-cream/75 sm:text-lg">
             Bukan daftar logo untuk pamer. Ini teknologi yang benar-benar dipakai dan
-            dipilih sesuai kebutuhan proyek—bukan satu teknologi untuk semua masalah.
+            dipilih sesuai kebutuhan proyek—dengan status adopsi yang jujur.
           </p>
         </div>
       </div>
 
-      {/* Legend */}
-      <div className="mb-8 flex flex-wrap gap-3">
+      {/* Category legend */}
+      <div className="mb-4 flex flex-wrap gap-3">
         {categories.map((cat) => (
           <span
             key={cat}
@@ -54,6 +60,25 @@ export function TechStack() {
               style={{ background: categoryColor[cat] }}
             />
             {cat}
+          </span>
+        ))}
+      </div>
+
+      {/* Radar status legend */}
+      <div className="mb-8 flex flex-wrap items-center gap-3 border-t-2 border-cream/15 pt-4" style={{ borderTop: "2px solid color-mix(in srgb, var(--cream) 15%, transparent)" }}>
+        <span className="font-mono-label text-[10px] font-bold uppercase tracking-wider text-cream/50">
+          Radar:
+        </span>
+        {(["adopted", "trialing", "exploring"] as TechItem["status"][]).map((st) => (
+          <span
+            key={st}
+            className="inline-flex items-center gap-2 font-mono-label text-xs font-bold uppercase tracking-wider text-cream/80"
+            title={statusMeta[st].title}
+          >
+            <span aria-hidden className="font-display text-sm">
+              {statusMeta[st].symbol}
+            </span>
+            {statusMeta[st].label}
           </span>
         ))}
       </div>
@@ -85,13 +110,26 @@ export function TechStack() {
                   <li
                     key={item.name}
                     className="flex items-center gap-2 font-mono-label text-xs font-semibold"
+                    title={statusMeta[item.status].title}
                   >
                     <span
                       aria-hidden
                       className="inline-block h-2 w-2 shrink-0"
                       style={{ background: categoryColor[cat], border: "1.5px solid var(--ink)" }}
                     />
-                    {item.name}
+                    <span className="flex-1">{item.name}</span>
+                    <span
+                      aria-hidden
+                      className={cn(
+                        "shrink-0 font-display text-sm",
+                        item.status === "adopted" && "text-[var(--teal)]",
+                        item.status === "trialing" && "text-[var(--yellow)]",
+                        item.status === "exploring" && "text-ink/40"
+                      )}
+                    >
+                      {statusMeta[item.status].symbol}
+                    </span>
+                    <span className="sr-only">{statusMeta[item.status].label}</span>
                   </li>
                 ))}
               </ul>

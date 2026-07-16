@@ -1,7 +1,10 @@
-import { packages, type Package } from "@/config/site";
+"use client";
+
+import { useState } from "react";
+import { packages, packageFeatures, type Package, type PackageFeature } from "@/config/site";
 import { Section, SectionHeader, NeobrutalButton, MonoTag, DecorativeShape } from "./primitives";
 import { cn } from "@/lib/utils";
-import { Check, ArrowUpRight } from "lucide-react";
+import { Check, ArrowUpRight, LayoutGrid, Table } from "lucide-react";
 
 const accentMap: Record<Package["accent"], { bg: string; bar: string; check: string }> = {
   teal: { bg: "bg-[var(--surface)]", bar: "bg-[var(--teal)]", check: "text-[var(--teal)]" },
@@ -9,14 +12,22 @@ const accentMap: Record<Package["accent"], { bg: string; bar: string; check: str
   coral: { bg: "bg-ink text-cream", bar: "bg-[var(--coral)]", check: "text-[var(--coral)]" },
 };
 
+const pkgKeyMap: Record<string, "starter" | "build" | "custom"> = {
+  starter: "starter",
+  build: "build",
+  custom: "custom",
+};
+
 /**
  * Packages — transparent package guide (NOT exact pricing).
- * Honest: estimates come after a brief. Three tiers with different visual treatments.
+ * Toggle between card view and side-by-side comparison table.
  */
 export function Packages() {
+  const [view, setView] = useState<"cards" | "compare">("cards");
+
   return (
     <Section id="packages" className="py-16 sm:py-24">
-      <div className="mb-10 sm:mb-14">
+      <div className="mb-8 sm:mb-12">
         <SectionHeader
           eyebrow="PACKAGE GUIDE"
           number="S/16"
@@ -31,11 +42,50 @@ export function Packages() {
         />
       </div>
 
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-        {packages.map((pkg) => (
-          <PackageCard key={pkg.key} pkg={pkg} />
-        ))}
+      {/* View toggle */}
+      <div className="mb-8 flex items-center gap-2">
+        <span className="font-mono-label text-[10px] font-bold uppercase tracking-wider text-ink/50">
+          View:
+        </span>
+        <button
+          type="button"
+          onClick={() => setView("cards")}
+          aria-pressed={view === "cards"}
+          className={cn(
+            "inline-flex items-center gap-1.5 px-3 py-2 font-mono-label text-xs font-bold uppercase tracking-wider nb-border-2 transition-all",
+            view === "cards"
+              ? "bg-ink text-cream nb-shadow-sm"
+              : "bg-cream text-ink hover:bg-[var(--yellow)]"
+          )}
+        >
+          <LayoutGrid className="h-3.5 w-3.5" aria-hidden />
+          Cards
+        </button>
+        <button
+          type="button"
+          onClick={() => setView("compare")}
+          aria-pressed={view === "compare"}
+          className={cn(
+            "inline-flex items-center gap-1.5 px-3 py-2 font-mono-label text-xs font-bold uppercase tracking-wider nb-border-2 transition-all",
+            view === "compare"
+              ? "bg-ink text-cream nb-shadow-sm"
+              : "bg-cream text-ink hover:bg-[var(--yellow)]"
+          )}
+        >
+          <Table className="h-3.5 w-3.5" aria-hidden />
+          Compare
+        </button>
       </div>
+
+      {view === "cards" ? (
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+          {packages.map((pkg) => (
+            <PackageCard key={pkg.key} pkg={pkg} />
+          ))}
+        </div>
+      ) : (
+        <CompareTable />
+      )}
 
       <div className="mt-8 flex flex-col items-center gap-3 text-center">
         <p className="font-mono-label text-xs text-ink/60 sm:text-sm">
@@ -46,6 +96,118 @@ export function Packages() {
         </NeobrutalButton>
       </div>
     </Section>
+  );
+}
+
+function CompareTable() {
+  return (
+    <div className="bg-[var(--surface)] nb-border-4 nb-shadow-lg overflow-hidden">
+      {/* Header row */}
+      <div className="grid grid-cols-[1.5fr_repeat(3,1fr)] border-b-[3px] border-ink" style={{ borderBottom: "3px solid var(--ink)" }}>
+        <div className="p-3 bg-ink text-cream sm:p-4">
+          <p className="font-mono-label text-[10px] font-bold uppercase tracking-wider text-cream/60">
+            Fitur
+          </p>
+        </div>
+        {packages.map((pkg, i) => (
+          <div
+            key={pkg.key}
+            className={cn(
+              "p-3 sm:p-4",
+              pkg.accent === "teal" && "bg-[var(--teal)]",
+              pkg.accent === "yellow" && "bg-[var(--yellow)]",
+              pkg.accent === "coral" && "bg-[var(--coral)]"
+            )}
+            style={{ borderLeft: "3px solid var(--ink)" }}
+          >
+            <p className="font-display text-xs font-black uppercase tracking-tight text-ink sm:text-sm">
+              {pkg.name}
+            </p>
+            <p className="mt-0.5 hidden font-mono-label text-[9px] font-bold uppercase tracking-wider text-ink/60 sm:block">
+              {pkg.label}
+            </p>
+          </div>
+        ))}
+      </div>
+
+      {/* Feature rows */}
+      <ul>
+        {packageFeatures.map((row, i) => (
+          <li
+            key={row.feature}
+            className={cn(
+              "grid grid-cols-[1.5fr_repeat(3,1fr)] border-b-2 border-ink/15",
+              i % 2 === 1 && "bg-cream/40"
+            )}
+            style={{ borderBottom: i === packageFeatures.length - 1 ? "none" : "2px solid color-mix(in srgb, var(--ink) 15%, transparent)" }}
+          >
+            <div className="flex items-center gap-2 p-3 sm:p-4">
+              <span className="font-mono-label text-[10px] font-bold tabular-nums text-ink/40">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <span className="text-xs font-semibold text-ink sm:text-sm">{row.feature}</span>
+            </div>
+            {(["starter", "build", "custom"] as const).map((pkgKey) => {
+              const value = row[pkgKeyMap[pkgKey]];
+              return (
+                <div
+                  key={pkgKey}
+                  className="grid place-items-center p-2 sm:p-3"
+                  style={{ borderLeft: "3px solid color-mix(in srgb, var(--ink) 15%, transparent)" }}
+                  role="cell"
+                  aria-label={`${pkgKey}: ${value === true ? "included" : value === "partial" ? "partial" : "not included"}`}
+                >
+                  <FeatureCell value={value} />
+                </div>
+              );
+            })}
+          </li>
+        ))}
+      </ul>
+
+      {/* Note row */}
+      <div className="grid grid-cols-[1.5fr_repeat(3,1fr)] border-t-[3px] border-ink" style={{ borderTop: "3px solid var(--ink)" }}>
+        <div className="p-3 bg-ink text-cream sm:p-4">
+          <p className="font-mono-label text-[10px] font-bold uppercase tracking-wider text-cream/60">
+            Note
+          </p>
+        </div>
+        {packages.map((pkg) => (
+          <div
+            key={pkg.key}
+            className="p-3 sm:p-4"
+            style={{ borderLeft: "3px solid var(--ink)" }}
+          >
+            <p className="font-mono-label text-[10px] leading-relaxed text-ink/70">{pkg.note}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function FeatureCell({ value }: { value: PackageFeature["starter"] }) {
+  if (value === true) {
+    return (
+      <span className="grid h-6 w-6 place-items-center bg-[var(--teal)] nb-border-2" title="Termasuk">
+        <Check className="h-3.5 w-3.5 text-ink" strokeWidth={3.5} aria-hidden />
+        <span className="sr-only">Termasuk</span>
+      </span>
+    );
+  }
+  if (value === "partial") {
+    return (
+      <span className="grid h-6 w-6 place-items-center bg-[var(--yellow)] nb-border-2" title="Sebagian">
+        <span className="font-display text-sm font-black text-ink">◐</span>
+        <span className="sr-only">Sebagian</span>
+      </span>
+    );
+  }
+  return (
+    <span className="grid h-6 w-6 place-items-center bg-cream nb-border-2" title="Tidak termasuk">
+      <span className="font-display text-sm font-black text-ink/30">—</span>
+      <span className="sr-only">Tidak termasuk</span>
+    </span>
   );
 }
 

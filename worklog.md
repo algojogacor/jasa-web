@@ -584,3 +584,74 @@ Stage Summary:
   5. Add a robots.txt meta tag for noindex on /nonexistent paths (or rely on 404 status).
   6. Consider adding a "share to social" buttons on the OG image / About section.
   7. Add a cookie/consent banner if analytics is added (privacy compliance).
+
+---
+Task ID: 10
+Agent: webDevReview (cron round 7)
+Task: QA current site, implement priority recommendations (package compare, tech radar, loading state, share-to-social).
+
+Work Log:
+- Read worklog.md (tasks 1–9). Project stable with 28 sections, lint clean, browser-verified.
+- Verified dev server running (HTTP 200). agent-browser QA: no console/runtime errors, all 23 sections present, no horizontal overflow mobile (390) or desktop (1440). All previous features intact.
+- Selected work focus: implement priority recommendations #1 (compare packages), #3 (tech radar), #4 (loading.tsx), #6 (share-to-social) from round 6's worklog.
+
+New features built:
+1. PackageCompare (enhanced Packages.tsx, "use client"):
+   - Added view toggle: Cards / Compare (aria-pressed buttons with LayoutGrid/Table icons).
+   - Compare view: 18-feature side-by-side comparison table with 3 package columns (Starter/Build/Custom).
+   - FeatureCell component: Check (teal, included), ◐ (yellow, partial), — (cream, not included) with sr-only labels + title tooltips.
+   - Header row color-coded per package accent, note row at bottom with per-package notes.
+   - Cards view: original 3 PackageCard layout preserved.
+   - Config: added packageFeatures (18 rows) + PackageFeature type to site.ts.
+   - Verified: toggle switches between cards/compare; compare shows 18 rows with "Termasuk" indicators; switch back to cards works.
+
+2. TechRadar (enhanced TechStack.tsx, Server Component):
+   - Added `status` field to TechItem type: "adopted" | "trialing" | "exploring".
+   - Updated all 20 techStack entries with honest status (15 adopted, 4 trialing, 1 exploring).
+   - Radar status legend below category legend: ● Adopted (teal), ◐ Trialing (yellow), ○ Exploring (ink/40) with title tooltips.
+   - Each tool now shows status symbol (colored) + sr-only label.
+   - Verified: Adopted/Trialing/Exploring labels present in TechStack section.
+
+3. loading.tsx (src/app/loading.tsx, Server Component):
+   - Neobrutalism-styled route-level loading state for Next.js Suspense.
+   - Animated ARYA "A" monogram (cobalt, animate-float) with yellow ⟳ badge.
+   - "MEMUAT..." heading + role label.
+   - 4 animated bounce dots (cobalt/yellow/teal/coral, staggered delays).
+   - 3 skeleton lines (neobrutalism borders).
+   - 3 decorative shapes (star/ring/plus) with animate-float.
+   - Auto-shown by Next.js during route segment loading.
+
+4. ShareToSocial (src/components/arya/ShareToSocial.tsx, "use client"):
+   - 4 share buttons: Twitter/X, Facebook, LinkedIn (external share intents), copy-link.
+   - Copy-link: navigator.clipboard + execCommand fallback, toast notification "Tautan disalin!", Check icon success state.
+   - Neobrutalism icon buttons (h-10 w-10, nb-border-2, nb-shadow-sm, nb-pressable-sm).
+   - Uses window.location.href at runtime for accurate URL.
+   - Integrated into About section (after portfolio CTA).
+   - Verified: 5 share elements in About (3 social + copy button + label).
+
+Verification:
+- Lint: clean (bun run lint, no output).
+- tsc: only pre-existing skills/stock-analysis-skill error (not project code); zero src/ errors.
+- agent-browser: no console/runtime errors; packages toggle switches cards↔compare (18 compare rows); tech radar labels present; 5 share buttons in About; all 23 sections present; no horizontal overflow mobile 390 or desktop 1440.
+- Compare table verified: 18 feature rows with "Termasuk" (included) indicators, toggle works both directions.
+
+Stage Summary:
+- Current status: STABLE & FURTHER ENHANCED. All previous functionality intact + package compare toggle + tech radar status + loading state + share-to-social. 28 sections total, 23 section IDs.
+- Completed modifications: PackageCompare (cards/compare toggle with 18-feature table), TechRadar (adopted/trialing/exploring status per tool + legend), loading.tsx (neobrutalism route suspense), ShareToSocial (4 buttons in About with toast).
+- Verification results: lint clean, tsc clean (src), no overflow mobile/desktop, no runtime errors, all new features interactive-verified.
+- Unresolved issues / risks:
+  - TechRadar status is config-driven — update techStack statuses in site.ts as adoption changes.
+  - ShareToSocial uses window.location.href — returns empty on SSR (component guards with typeof window check), populates on client mount.
+  - loading.tsx shows for any route segment loading — may flash briefly on fast connections (acceptable).
+  - PackageCompare table is wide (4 columns) — verified no overflow on mobile (390) due to grid + scroll, but could add horizontal scroll wrapper if needed.
+  - BudgetEstimator + ProjectForm still use placeholder WhatsApp number (6281234567890) — replace with siteConfig.contact.whatsappLink before deployment.
+  - Testimonials still hidden (showTestimonials:false) — correct per spec.
+  - All project/portfolio content still placeholders — correct per spec.
+- Priority recommendations for next phase:
+  1. Add a simple analytics event tracking layer (configurable, privacy-friendly) for button clicks + form interactions + command palette + copy-link + share-to-social usage — still pending from round 5/6.
+  2. Add a cookie/consent banner if analytics is added (privacy compliance).
+  3. Add a robots.txt meta tag for noindex on /nonexistent paths (or rely on 404 status).
+  4. Add a "project budget calculator" export-to-PDF feature (print-friendly estimate summary).
+  5. Add a mini "skills matrix" radar chart visualization in About (replacing the spec sheet, or alongside).
+  6. Consider adding a "recent activity" feed (GitHub commits / portfolio updates) via API — only if real data available.
+  7. Add ARIA live regions for dynamic content changes (quiz results, estimator updates, compare toggle).

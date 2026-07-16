@@ -1,5 +1,6 @@
 import { about, siteConfig } from "@/config/site";
 import { Section, SectionHeader, NeobrutalButton, DecorativeShape } from "./primitives";
+import { ShareToSocial } from "./ShareToSocial";
 import { ArrowUpRight } from "lucide-react";
 
 /**
@@ -56,6 +57,8 @@ export function About() {
               <ArrowUpRight className="h-4 w-4" aria-hidden />
             </NeobrutalButton>
           </div>
+
+          <ShareToSocial className="mt-2" />
         </div>
 
         {/* Right column — spec sheet */}

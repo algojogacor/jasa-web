@@ -83,28 +83,32 @@ export const trustStrip = {
 } as const;
 
 /* ---------------- Tech stack band ---------------- */
-export type TechItem = { name: string; category: "Frontend" | "Backend" | "Bot" | "AI" | "Infra" };
+export type TechItem = {
+  name: string;
+  category: "Frontend" | "Backend" | "Bot" | "AI" | "Infra";
+  status: "adopted" | "trialing" | "exploring";
+};
 export const techStack: TechItem[] = [
-  { name: "Next.js", category: "Frontend" },
-  { name: "React", category: "Frontend" },
-  { name: "TypeScript", category: "Frontend" },
-  { name: "Tailwind CSS", category: "Frontend" },
-  { name: "Node.js", category: "Backend" },
-  { name: "Prisma", category: "Backend" },
-  { name: "SQLite / Postgres", category: "Backend" },
-  { name: "REST API", category: "Backend" },
-  { name: "WhatsApp API", category: "Bot" },
-  { name: "Discord.js", category: "Bot" },
-  { name: "Telegram Bot API", category: "Bot" },
-  { name: "Socket.IO", category: "Bot" },
-  { name: "LLM API", category: "AI" },
-  { name: "RAG Pipeline", category: "AI" },
-  { name: "Vector Search", category: "AI" },
-  { name: "Prompt Workflow", category: "AI" },
-  { name: "Vercel", category: "Infra" },
-  { name: "Cloudflare", category: "Infra" },
-  { name: "GitHub Actions", category: "Infra" },
-  { name: "Caddy", category: "Infra" },
+  { name: "Next.js", category: "Frontend", status: "adopted" },
+  { name: "React", category: "Frontend", status: "adopted" },
+  { name: "TypeScript", category: "Frontend", status: "adopted" },
+  { name: "Tailwind CSS", category: "Frontend", status: "adopted" },
+  { name: "Node.js", category: "Backend", status: "adopted" },
+  { name: "Prisma", category: "Backend", status: "adopted" },
+  { name: "SQLite / Postgres", category: "Backend", status: "adopted" },
+  { name: "REST API", category: "Backend", status: "adopted" },
+  { name: "WhatsApp API", category: "Bot", status: "adopted" },
+  { name: "Discord.js", category: "Bot", status: "adopted" },
+  { name: "Telegram Bot API", category: "Bot", status: "adopted" },
+  { name: "Socket.IO", category: "Bot", status: "trialing" },
+  { name: "LLM API", category: "AI", status: "adopted" },
+  { name: "RAG Pipeline", category: "AI", status: "trialing" },
+  { name: "Vector Search", category: "AI", status: "exploring" },
+  { name: "Prompt Workflow", category: "AI", status: "trialing" },
+  { name: "Vercel", category: "Infra", status: "adopted" },
+  { name: "Cloudflare", category: "Infra", status: "trialing" },
+  { name: "GitHub Actions", category: "Infra", status: "adopted" },
+  { name: "Caddy", category: "Infra", status: "adopted" },
 ];
 
 /* ---------------- Pricing / package guide ---------------- */
@@ -170,6 +174,35 @@ export const packages: Package[] = [
     note: "Harga & waktu ditentukan setelah pemeriksaan awal.",
     accent: "coral",
   },
+];
+
+/* ---------------- Package comparison features ---------------- */
+export type PackageFeature = {
+  feature: string;
+  starter: boolean | "partial";
+  build: boolean | "partial";
+  custom: boolean | "partial";
+};
+
+export const packageFeatures: PackageFeature[] = [
+  { feature: "Landing page / website", starter: true, build: true, custom: true },
+  { feature: "Responsif desktop & mobile", starter: true, build: true, custom: true },
+  { feature: "Basic SEO & metadata", starter: true, build: true, custom: true },
+  { feature: "Form kontak / WhatsApp", starter: true, build: true, custom: true },
+  { feature: "Deployment ke hosting", starter: true, build: true, custom: true },
+  { feature: "Frontend + backend", starter: false, build: true, custom: true },
+  { feature: "Database & API integration", starter: false, build: true, custom: true },
+  { feature: "Bot / automation flow", starter: false, build: true, custom: true },
+  { feature: "Admin panel / dashboard", starter: false, build: "partial", custom: true },
+  { feature: "AI integration", starter: false, build: "partial", custom: true },
+  { feature: "Technical review", starter: false, build: false, custom: true },
+  { feature: "Proof of concept", starter: false, build: false, custom: true },
+  { feature: "Bug-fix warranty singkat", starter: true, build: true, custom: true },
+  { feature: "Bug-fix warranty panjang", starter: false, build: true, custom: true },
+  { feature: "Dokumentasi dasar", starter: true, build: true, custom: true },
+  { feature: "Dokumentasi teknis menyeluruh", starter: false, build: false, custom: true },
+  { feature: "Maintenance opsional", starter: "partial", build: "partial", custom: true },
+  { feature: "Source code handover", starter: true, build: true, custom: true },
 ];
 
 /* ---------------- Services ---------------- */

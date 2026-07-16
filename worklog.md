@@ -728,3 +728,67 @@ Stage Summary:
   5. Add robots.txt meta for noindex on /nonexistent paths (or rely on 404 status — already returns 404).
   6. Add a sitemap for the 404 page (or ensure it's excluded from sitemap.xml — currently sitemap only has the root URL, correct).
   7. Consider adding a "subscribe to updates" email capture (optional, privacy-friendly) for the changelog.
+
+---
+Task ID: 12
+Agent: webDevReview (cron round 9)
+Task: Implement priority recommendations (privacy dashboard, subscribe to updates, skills matrix radar).
+
+Work Log:
+- Read worklog.md (tasks 1–11). Project stable with 28 sections, lint clean, hydration bug fixed, analytics + cookie consent working.
+- Verified dev server running (HTTP 200). agent-browser QA: no console/runtime errors, no hydration mismatch, all 23 sections present, no horizontal overflow mobile (390) or desktop (1440).
+- Selected work focus: implement priority recommendations #1 (privacy dashboard), #7 (subscribe to updates), #3 (skills matrix radar) from round 8's worklog.
+
+New features built:
+1. PrivacyDashboard (src/components/arya/PrivacyDashboard.tsx, "use client"):
+   - Transparency modal showing stored analytics events + consent state + clear/export buttons.
+   - Triggered by "Privasi" link in Footer (Shield icon).
+   - Shows: tracking status (granted/denied/none) + toggle, event summary by type (chips with counts), recent 20 events list (timestamp + type + data), info callout.
+   - Actions: Export (downloads JSON of all events), Hapus semua (clears localStorage events), consent toggle (Izinkan/Tolak).
+   - Scroll-locked modal, Escape to close, overlay click to close.
+   - role="dialog" aria-modal="true" aria-label="Dashboard privasi".
+   - Verified: modal opens from footer, shows content, export/clear buttons present.
+
+2. SubscribeToUpdates (src/components/arya/SubscribeToUpdates.tsx, "use client"):
+   - Privacy-friendly email capture for update notifications.
+   - Email stored locally (localStorage "arya-subscribe-email") + generates mailto link for actual subscription confirmation.
+   - Two states: form (email input + Berlangganan button) → saved (teal success banner + Konfirmasi via email mailto + Berhenti berlangganan).
+   - Email validation (regex), tracks subscribe_submitted + subscribe_unsubscribed events (with email_domain only, not full email).
+   - Integrated into ChangelogStrip (2-col grid: note + subscribe form).
+   - Verified: fill email → submit → saved state shows mailto confirmation link.
+
+3. SkillsMatrix (src/components/arya/SkillsMatrix.tsx, Server Component):
+   - Honest skills radar visualization (NOT fake percentage bars).
+   - 8 skill areas (Web Dev, UI, Backend, API, Bots, AI, Automation, Deployment) on 1-5 levels (honest: Web Dev 5/5, AI 3/5, rest 4/5).
+   - SVG radar/spider chart: concentric grid polygons (5 levels), axis lines, filled skill polygon (cobalt), colored dots per skill, labels (short + level).
+   - Legend grid below: 8 items with color dots + name + level.
+   - Config: added skillAreas (8) + SkillArea type to site.ts.
+   - Integrated into About section (spans both columns below the spec sheet).
+   - Verified: radar SVG renders with role="img" aria-label.
+
+Verification:
+- Lint: clean (bun run lint, no output) after fixing 4× react-hooks/set-state-in-effect (SubscribeToUpdates, PrivacyDashboard).
+- tsc: only pre-existing skills/stock-analysis-skill error (not project code); zero src/ errors.
+- agent-browser: no console/runtime errors; privacy dashboard modal opens from footer + shows content; subscribe form submits + shows mailto confirmation; skills radar SVG renders in About; all 23 sections present; no horizontal overflow mobile 390 or desktop 1440; no hydration mismatch.
+- VLM review: all 3 features render correctly (minor styling feedback noted but functional).
+
+Stage Summary:
+- Current status: STABLE & FURTHER ENHANCED. All previous functionality intact + privacy dashboard + subscribe to updates + skills radar. 28 sections total, 23 section IDs.
+- Completed modifications: PrivacyDashboard (modal with event view/clear/export + consent toggle, footer link), SubscribeToUpdates (email capture + mailto confirmation + local storage, in changelog), SkillsMatrix (8-axis radar SVG with honest 1-5 levels + legend, in About).
+- Verification results: lint clean, tsc clean (src), no overflow mobile/desktop, no runtime errors, no hydration mismatch, all new features interactive-verified.
+- Unresolved issues / risks:
+  - PrivacyDashboard shows localStorage events only — for real production, would need server-side storage or external analytics integration.
+  - SubscribeToUpdates stores email locally + mailto confirmation — no actual email sending (would need backend email service for real subscription).
+  - SkillsMatrix levels are config-driven + honest (not all 5/5) — update skillAreas in site.ts as skills evolve.
+  - VLM noted minor styling tweaks (radar dots small, subscribe padding) — functional, can be refined in future polish round.
+  - BudgetEstimator + ProjectForm still use placeholder WhatsApp number (6281234567890) — replace with siteConfig.contact.whatsappLink before deployment.
+  - Testimonials still hidden (showTestimonials:false) — correct per spec.
+  - All project/portfolio content still placeholders — correct per spec.
+- Priority recommendations for next phase:
+  1. Add a "project budget calculator" export-to-PDF feature (print-friendly estimate summary) — still pending.
+  2. Add a "recent activity" feed (GitHub commits) via API — only if real data available.
+  3. Add a print-friendly estimate summary component (reuse print stylesheet + estimate data).
+  4. Polish: refine SkillsMatrix radar dot sizes + SubscribeToUpdates padding per VLM feedback.
+  5. Add a "project type comparison" printable version (matrix as table for print).
+  6. Consider adding a "service area map" visualization (Indonesia + remote/global).
+  7. Add a "FAQ search/filter" feature (filter questions by keyword).

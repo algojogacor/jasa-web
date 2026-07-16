@@ -1,5 +1,6 @@
 import { changelog, showChangelog, type ChangelogEntry } from "@/config/site";
 import { Section, MonoTag, DecorativeShape } from "./primitives";
+import { SubscribeToUpdates } from "./SubscribeToUpdates";
 import { cn } from "@/lib/utils";
 
 const typeMeta: Record<ChangelogEntry["type"], { label: string; color: "teal" | "yellow" | "coral" | "cobalt" | "ink" }> = {
@@ -75,10 +76,13 @@ export function ChangelogStrip() {
         </ul>
       </div>
 
-      {/* Subtle note */}
-      <p className="mt-3 text-center font-mono-label text-[10px] font-bold uppercase tracking-wider text-ink/40">
-        ◆ Situs ini aktif diperbarui. Perubahan terbaru di atas.
-      </p>
+      {/* Subtle note + subscribe */}
+      <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-[1fr_auto] sm:items-center">
+        <p className="font-mono-label text-[10px] font-bold uppercase tracking-wider text-ink/40">
+          ◆ Situs ini aktif diperbarui. Perubahan terbaru di atas.
+        </p>
+        <SubscribeToUpdates />
+      </div>
     </Section>
   );
 }

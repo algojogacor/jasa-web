@@ -2,6 +2,7 @@ import { ArrowUpRight, Mail, Github, Instagram, MessageCircle } from "lucide-rea
 import { siteConfig, footer } from "@/config/site";
 import { DecorativeShape } from "./primitives";
 import { AvailabilityIndicator } from "./AvailabilityIndicator";
+import { PrivacyDashboard } from "./PrivacyDashboard";
 
 export function Footer() {
   const year = new Date().getFullYear();
@@ -120,6 +121,8 @@ export function Footer() {
             <p className="font-mono-label text-xs text-cream/50">
               © {year} ARYA. All rights reserved.
             </p>
+            <span className="text-cream/20">·</span>
+            <PrivacyDashboard />
           </div>
         </div>
       </div>

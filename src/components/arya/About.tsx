@@ -1,6 +1,7 @@
 import { about, siteConfig } from "@/config/site";
 import { Section, SectionHeader, NeobrutalButton, DecorativeShape } from "./primitives";
 import { ShareToSocial } from "./ShareToSocial";
+import { SkillsMatrix } from "./SkillsMatrix";
 import { ArrowUpRight } from "lucide-react";
 
 /**
@@ -100,6 +101,9 @@ export function About() {
             ))}
           </ul>
         </article>
+
+        {/* Skills matrix radar — honest levels, not fake percentages */}
+        <SkillsMatrix className="lg:col-span-2" />
       </div>
     </Section>
   );

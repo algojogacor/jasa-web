@@ -997,6 +997,25 @@ export const about = {
   cta: "EXPLORE MY PORTFOLIO",
 } as const;
 
+/* ---------------- Skills matrix (radar) ---------------- */
+export type SkillArea = {
+  name: string;
+  short: string;
+  level: number; // 1-5 (honest, not inflated)
+  color: "cobalt" | "yellow" | "teal" | "coral";
+};
+
+export const skillAreas: SkillArea[] = [
+  { name: "Web Development", short: "WEB", level: 5, color: "cobalt" },
+  { name: "UI Implementation", short: "UI", level: 4, color: "teal" },
+  { name: "Backend & Database", short: "BE", level: 4, color: "yellow" },
+  { name: "API Integration", short: "API", level: 4, color: "coral" },
+  { name: "Bots", short: "BOT", level: 4, color: "teal" },
+  { name: "AI Integration", short: "AI", level: 3, color: "cobalt" },
+  { name: "Automation", short: "AUTO", level: 4, color: "yellow" },
+  { name: "Deployment", short: "DEP", level: 4, color: "coral" },
+];
+
 /* ---------------- FAQ ---------------- */
 export const faq = [
   { q: "Apakah menerima proyek website baru?", a: "Ya. Saya menerima proyek website baru mulai dari landing page, company profile, katalog, hingga aplikasi web khusus. Ruang lingkup dan timeline disesuaikan dengan kebutuhan." },

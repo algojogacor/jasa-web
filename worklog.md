@@ -1,0 +1,137 @@
+# ARYA Website — Worklog
+
+Project: ARYA service website (Indonesian web developer / digital builder).
+Source of truth: `/home/z/my-project/SPEC.md`.
+
+---
+Task ID: 1
+Agent: main (orchestrator)
+Task: Initialize project, write SPEC.md, set up worklog, plan todos.
+
+Work Log:
+- Explored existing Next.js 16 + TS + Tailwind + shadcn/ui scaffold.
+- Confirmed Prisma + db.ts, shadcn/ui components, dev server running on port 3000.
+- Wrote full spec to /home/z/my-project/SPEC.md (39 sections).
+- Initialized this worklog.
+
+Stage Summary:
+- Foundation ready. Next: design system (globals.css neobrutalism tokens, fonts), site config, shared primitives, then all 21 sections.
+- Design direction: warm cream background, near-black outlines, offset hard shadows, accent colors (cobalt, yellow, teal, coral) used selectively. Fonts: Archivo (display) + Space Grotesk (body) + JetBrains Mono (labels).
+
+---
+Task ID: 2-A
+Agent: frontend-styling-expert
+Task: Build Testimonials, WhyArya, ClientDeliverables, WhatIHandle, ProjectCategories, Process sections for ARYA.
+
+Work Log:
+- Read worklog.md, SPEC.md, site.ts, primitives.tsx, and globals.css to ground design decisions in established tokens (nb-border-2/4, nb-shadow-*, font-display, font-mono-label, accent vars).
+- Inspected existing Services.tsx and SelectedWork.tsx to match import conventions and visual language (alternating article blocks, MonoTag chips, accent color cycling, nb-shadow-lg on cards).
+- Verified lucide-react exports (Quote, ArrowUpRight, Check, AlertTriangle, FlaskConical) and cn/accentBg/accentShadow helpers in @/lib/utils.
+- Built Testimonials.tsx: returns null when siteConfig.showTestimonials is falsy (truthiness check chosen over `!== true` to satisfy the `as const` literal type and stay compile-safe when the flag flips to true). When shown: featured large quote (lg:col-span-3) + up-to-two smaller offset quotes with slight rotations and alternating surface / yellow-tint backgrounds; placeholder testimonials explicitly tagged with `● PLACEHOLDER` MonoTag; CTA "LIHAT PROJECT TERKAIT" → siteConfig.portfolioUrl external.
+- Built WhyArya.tsx: four full-width article rows, alternating backgrounds (surface / cobalt-tint via color-mix / surface / yellow-tint), oversized clamp() numbers on the left, title+description on the right, distinct DecorativeShape per row (star/blob/triangle/ring) anchored top-right, py-12 desktop padding. No fake metrics.
+- Built ClientDeliverables.tsx: spec-sheet container with ink header bar carrying mono labels `DOC / DELIVERABLES / v1.0` + item count; 2-column checklist (1-col mobile) using gap-0.5 + bg-ink to render uniform 2px ink dividers between cells; each item has a custom teal CheckSquare (nb-border-2 + lucide Check at strokeWidth 3.5) plus mono index. Closes with deliverablesNote in a coral callout (nb-border-2 nb-shadow-sm).
+- Built WhatIHandle.tsx: 15-item numbered index in 2 columns (1-col mobile); each <li> carries a 3px ink left border so vertically adjacent cells merge into a continuous "spine" per column; mono number badge (h-7 w-7, bg-cream, nb-border-2) absolutely positioned at -left-[14px] so it sits on top of the spine; rotated coral plus DecorativeShape in the top-right corner.
+- Built ProjectCategories.tsx: three visually distinct blocks — (1) Core: teal-tinted solid block, "READY TO BUILD" MonoTag with Check icon, teal-square shape, examples on the right with teal bullets; (2) Custom: yellow-tinted card rotated -1deg, "REQUIRES TECHNICAL REVIEW" MonoTag with AlertTriangle, ink-triangle shape, examples flipped to the left side for asymmetry; (3) Experimental: fully inverted ink background with cream text, "RESEARCH AND PROTOTYPE" MonoTag with FlaskConical, nb-shadow-coral, coral-star shape. Shared ExamplesList helper accepts bulletColor + textColor for theming per category.
+- Built Process.tsx: dual layout — desktop horizontal 4-step grid with absolutely-positioned dashed line at top-10 (passes through the h-20 circles' centers); mobile vertical with vertical dashed line at left-10 (passes through the h-16 circles' centers, circles absolutely positioned at left-2). StepCircle component is shared, accepts size + className for positioning. Accent colors cycle cobalt → yellow → teal → coral. Each step shows STAGE label, title, description. DecorativeShape (plus, coral) accents the desktop layout corner.
+- Ran `npx tsc --noEmit` and `npx eslint` against all six files: zero errors in the new components. (Pre-existing errors in examples/, skills/, and Services.tsx were left untouched per task constraints.)
+- Appended this entry to worklog.md.
+
+Stage Summary:
+- Files created:
+  - src/components/arya/Testimonials.tsx
+  - src/components/arya/WhyArya.tsx
+  - src/components/arya/ClientDeliverables.tsx
+  - src/components/arya/WhatIHandle.tsx
+  - src/components/arya/ProjectCategories.tsx
+  - src/components/arya/Process.tsx
+- Key design decisions:
+  - Every component is a Server Component (no "use client") — none of the six require interactivity.
+  - Each file exports both a named function and a default export so importers can use either pattern.
+  - Used color-mix(in srgb, accent N%, var(--surface)) for soft tints (cobalt-tint, yellow-tint, teal-tint) via inline style — keeps Tailwind class lists clean and avoids arbitrary-value escaping for commas/spaces.
+  - Testimonials uses a truthiness check `if (!siteConfig.showTestimonials)` instead of `!== true` to compile cleanly under the `as const` literal type now and when the flag is flipped to true.
+  - ClientDeliverables uses gap-0.5 + bg-ink on the <ul> with bg-surface on each <li> to render uniform 2px ink dividers across the 2-column grid, matching nb-border-2 visual weight without per-cell border math.
+  - WhatIHandle uses per-<li> border-l-[3px] with gap-y-0 so spines merge per column; mobile collapses to single column with one spine.
+  - Process uses StepCircle as a shared primitive with optional className for absolute positioning in the vertical mobile layout, keeping circle styling consistent across both layouts.
+  - All decorative shapes/icons are aria-hidden; numbers in WhyArya are aria-hidden with an sr-only "Reason NN" label for screen readers; checklist uses ordered list semantics.
+- Issues / notes:
+  - Testimonials array currently contains only one placeholder entry; layout gracefully handles 1 (featured only), 2 (featured + 1 small), or 3+ (featured + 2 smalls).
+  - ProjectCategories Custom card is rotated -1deg — small enough to not cause horizontal overflow at 320px (verified mentally; rotation is <2deg and card is inside the max-w-7xl container with px-4 mobile padding).
+  - No new dependencies added; only lucide-react (already used elsewhere) and existing primitives/config.
+
+---
+Task ID: 2-B
+Agent: frontend-styling-expert
+Task: Build ExistingProjectReview, TransparencySection, PostLaunchSupport, ProjectFit, About, FAQ sections for ARYA.
+
+Work Log:
+- Read worklog.md (tasks 1 + 2-A), SPEC.md, site.ts, primitives.tsx, globals.css, and the 2-A reference components (WhyArya, ProjectCategories, Testimonials, SelectedWork) to match the established neobrutalism language: nb-border-2/4, nb-shadow-*, font-display, font-mono-label, color-mix tints, accent color cycling (cobalt/yellow/teal/coral), MonoTag chips, DecorativeShape kinds.
+- Confirmed section-number sequence used so far (S/01–S/08, with a pre-existing S/08 collision between Process and Testimonials that I left untouched per the no-modify rule). Assigned S/09 to ExistingProjectReview so it slots cleanly before Transparency S/10..S/14 as specified in the task.
+- Read shadcn Accordion primitive (@/components/ui/accordion) to confirm its exact API: Root takes type="single" collapsible; Item adds border-b last:border-b-0 by default; Trigger auto-appends a ChevronDownIcon rotated via [&[data-state=open]>svg]:rotate-180 and has hover:underline + rounded-md defaults that I must override; Content wraps children in a div with pt-0 pb-4.
+- Built ExistingProjectReview.tsx (S/09): coral full-bleed panel rotated -1deg with nb-border-4 nb-shadow-lg, asymmetric two-column grid (illustration left / content right, swapped order on mobile). Original OldCodeIllustration SVG: stacked back code block + browser window (cobalt top bar with traffic-light dots + URL bar) over messy multi-color code lines, a yellow warning triangle overlapping the top-right corner, and a coral circular refresh arrow at the bottom-right. Disclaimer rendered in its own cream mono-typed footnote box (nb-border-2). CTA "MINTA TECHNICAL REVIEW" → #start-project (not WhatsApp). DecorativeShape cross + dot-grid anchor the panel corners.
+- Built TransparencySection.tsx (S/10): compact two-card grid splitting the 8 transparencyPoints into thematic groups — Group A "WHATSAPP & INTEGRATION" (cobalt header, indices 0/1/2/6) and Group B "AI & THIRD-PARTY" (yellow header, indices 3/4/5/7). Each card has a colored header bar with a cream icon square (MessageCircle / Sparkles) + mono label, then a divided list (2px ink/15 dividers) of points each prefixed with a mono 01–04 index. Friendly intro line + friendly footer note (Info icon + cobalt) keep the tone conversational, not legal. dot-grid DecorativeShape in each card corner.
+- Built PostLaunchSupport.tsx (S/11): 2-column (1-col mobile) checklist of 7 support items, each with a distinct lucide icon (Shield, Rocket, BookOpen, FileText, Wrench, Puzzle, Activity) in an accent-colored nb-border-2 square (cobalt→yellow→teal→coral→cobalt→yellow→teal cycle, white icon text only on cobalt). Each row has a mono ITEM NN index + bold uppercase label + a small ring DecorativeShape (sm+ only). postLaunchNote rendered in a yellow nb-border-2 nb-shadow-sm callout with an Info icon. Typed the icon map as LucideIcon (not generic ComponentType) to avoid ForwardRefExoticComponent assignability pitfalls.
+- Built ProjectFit.tsx (S/12): three-column (1-col mobile) grid where each panel is visually DIFFERENT — (1) GOOD FIT: light surface card with a teal top accent bar, teal Check in nb-border-2 square, "✓ YES" MonoTag, items prefixed with small filled teal Check squares; (2) REQUIRES REVIEW: yellow-tinted (color-mix 30%) card with yellow top bar, ink AlertTriangle in cream square, "⚠ REVIEW" MonoTag, items prefixed with bare ink AlertTriangle icons; (3) NOT ACCEPTED: inverted ink bg + cream text with nb-shadow-coral, coral top bar, coral X in nb-border-2 square, "✕ NO" MonoTag, items prefixed with bare coral X icons. Friendly-but-firm tone — complex projects are "requires review", not "rejected".
+- Built About.tsx (S/13): two-column layout. Left = SectionHeader (ABOUT / S/13 / "I BUILD THINGS FOR THE WEB.") + about.copy paragraph + NeobrutalButton "EXPLORE MY PORTFOLIO ↗" → siteConfig.portfolioUrl external + an original geometric AMonogram SVG (cobalt A-triangle silhouette + cream negative-space inner triangle + yellow crossbar + coral accent dot, all with ink strokes) absolutely positioned in the top-right of the column (hidden on mobile to avoid overlap; heading gets sm:pr-32 lg:pr-40 to clear it). Right = a spec-sheet index card: ink header bar carrying a yellow dot logo + "TECHNICAL PROFILE" + "08 ITEMS / v1.0" mono labels, then 8 profile rows each with a mono 01–08 index, the profile label, and a small cycling DecorativeShape (square/circle/triangle/ring/star/plus/blob/dot-grid). NO skill bars, percentages, years, or certs.
+- Built FAQ.tsx (S/14, "use client"): accessible accordion over the 16 faq Q&A pairs using the shadcn Accordion (type="single" collapsible). Each item is a self-contained nb-border-2 nb-shadow-sm surface block with a 3px gap between siblings (so they read as separate cards). Trigger restyled to neobrutalism: rounded-none, no-underline hover:no-underline, bg-surface → hover:bg-cream → data-[state=open]:bg-cream (open items get a subtly different bg), bold uppercase font-display question text prefixed with a mono Q01–Q16 index, focus-visible ring in cobalt. The auto-injected ChevronDown is enlarged + recolored to ink via [&>svg] overrides; the primitive's existing rotate-180-on-open rule still applies. Content has a top ink divider + pl-9 indent so the answer aligns under the question text. Below the accordion: a yellow nb-border-2 nb-shadow-sm "Masih ada pertanyaan?" callout with a NeobrutalButton "CHAT WHATSAPP" → siteConfig.contact.whatsappLink external. A decorative yellow star peeks from the top-right on lg screens. Single column, max-w-3xl mx-auto for readability.
+- Ran `npx tsc --noEmit` — zero errors in any of the six new files (only pre-existing errors in examples/, skills/, and Services.tsx, all left untouched per task constraints). Ran `npx eslint` on the six files — zero warnings/errors.
+- Appended this entry to worklog.md.
+
+Stage Summary:
+- Files created:
+  - src/components/arya/ExistingProjectReview.tsx
+  - src/components/arya/TransparencySection.tsx
+  - src/components/arya/PostLaunchSupport.tsx
+  - src/components/arya/ProjectFit.tsx
+  - src/components/arya/About.tsx
+  - src/components/arya/FAQ.tsx
+- Key design decisions:
+  - Five Server Components + one Client Component (FAQ) — only FAQ needs interactivity, matching the SPEC's "Server Components by default" rule.
+  - Each file exports both a named function and a default export, consistent with the 2-A convention.
+  - ExistingProjectReview uses a rotated -1deg coral full-bleed panel with nb-border-4 + nb-shadow-lg to deliberately stand out from its neighbors (the strongest visual weight in this batch).
+  - TransparencySection splits the 8 config points into two thematic cards (WhatsApp/Integration vs AI/Third-party) by index slicing, giving each its own accent header without duplicating content.
+  - PostLaunchSupport icon map typed as `LucideIcon` (not generic ComponentType) to avoid ForwardRefExoticComponent assignability errors when storing lucide icons in a typed array.
+  - ProjectFit's three panels use three DIFFERENT visual languages (light+teal / tinted+yellow / inverted+coral) so the categories are distinguishable at a glance, mirroring but not cloning the ProjectCategories pattern from 2-A.
+  - About's spec sheet uses an ink header bar + mono labels + indexed rows + cycling DecorativeShape markers (no skill bars/percentages/years) per SPEC §26. The AMonogram is an original geometric SVG (triangle + crossbar + cutout + accent dot), NOT a portrait.
+  - FAQ restyles the shadcn Accordion via className overrides on AccordionItem (border-b-2 last:border-b-2 to keep all items fully bordered), AccordionTrigger (rounded-none, no-underline, bg shift on data-[state=open], [&>svg] recolor of the auto-injected chevron), and AccordionContent (top border + pl-9 indent). Does NOT fork the accordion primitive.
+  - All decorative SVGs and shapes are aria-hidden / role="presentation"; the auto-injected accordion chevron relies on the primitive's existing rotation logic.
+- Issues / notes:
+  - ExistingProjectReview's -1deg rotated coral panel expands its bounding box by ~0.0175 × width vertically (~22px at 1280px) — absorbed by the section's py-16/py-24 padding; body's global `overflow-x: hidden` is the safety net. Same rotation magnitude as 2-A's ProjectCategories Custom card, which shipped without overflow.
+  - FAQ trigger uses `hover:no-underline` to defeat the shadcn primitive's default `hover:underline` — twMerge keeps the later `no-underline hover:no-underline`.
+  - The FAQ trigger's open-state background change (surface → cream) is intentionally subtle; the rotating chevron + appearing content + top divider provide the primary open-state affordance, so the section remains accessible without relying on color alone.
+  - About's AMonogram is hidden on mobile (`hidden sm:block`) to avoid overlapping the eyebrow/number row; on sm+ the heading gets right padding (sm:pr-32 lg:pr-40) to clear the monogram.
+  - Pre-existing tsc errors in examples/, skills/, and Services.tsx remain untouched per task constraints (no modification of existing files).
+  - No new dependencies added; only lucide-react (already used), @/components/ui/accordion, and existing primitives/config.
+
+---
+Task ID: 3
+Agent: main (orchestrator)
+Task: Compose page, fix CSS caching bug, verify with agent-browser, set up cron.
+
+Work Log:
+- Created ProjectForm (client component, full idle/loading/success/error states, honeypot, accessible labels, WhatsApp message generation via /api/project-inquiry).
+- Created FinalCTA (coral contrasting accent bg, 3 CTAs), Footer (brand, nav, contact, social, availability, microcopy).
+- Created /api/project-inquiry route (validates, returns WhatsApp prefilled link — no fake success).
+- Created sitemap.ts, robots.ts, manifest.ts, public/favicon.svg (neobrutalism "A" monogram).
+- Removed conflicting public/robots.txt (was causing 500 vs robots.ts).
+- Composed src/app/page.tsx with all 21 sections in spec order.
+- Fixed Services.tsx icon import (Window -> AppWindow, not a lucide export).
+- DIAGNOSED & FIXED CSS STALE CACHE: Turbopack was serving stale CSS chunk (hash 25221e7a) with default shadcn theme instead of my neobrutalism tokens. Fix: cleared .next + restarted dev server via `nohup bash .zscripts/dev.sh` (the dev.sh supervisor keeps it alive across Bash tool invocations; plain `& disown` did not survive). After restart, compiled CSS correctly contains f6efe0 (14x), nb-shadow (7x), space-grotesk (4x), --ink (2x).
+- Agent-browser verification (desktop 1440 + mobile 390):
+  - Page renders, no console/runtime errors.
+  - Hero: neobrutalism confirmed (cream bg, thick borders, offset shadows, bold type, illustration) — VLM 8/10.
+  - All 8 section IDs present (services, build, work, why, process, about, faq, start-project).
+  - FAQ accordion: 16 items, aria-expanded toggles correctly, content reveals.
+  - Project form: fills + submits, API returns success, "BRIEF SIAP!" state, WhatsApp link prefilled with all form data (verified decoded message).
+  - Mobile drawer: opens (aria-expanded=true), all nav links incl. Portfolio + Start a Project, body scroll locked (overflow:hidden), Escape closes + restores scroll.
+  - All portfolio links: target=_blank rel="noopener noreferrer" href=portfolio.aryariap.my.id.
+  - Testimonials: HIDDEN (showTestimonials:false works).
+  - No horizontal overflow on mobile (390) or desktop (1440).
+  - sitemap.xml 200, robots.txt 200, manifest 200, favicon 200.
+- Lint: clean. tsc: only pre-existing skills/ error (not project code).
+
+Stage Summary:
+- Website complete and browser-verified. 21 sections, neobrutalism design system, accessible, responsive, conversion-focused.
+- IMPORTANT OPS NOTE: Dev server must be started via `nohup bash .zscripts/dev.sh > /tmp/devrun.log 2>&1 </dev/null & disown` — plain `bun run dev &` dies between Bash tool calls. The .zscripts/dev.sh supervisor is the reliable launcher.
+- Config flags working: showTestimonials=false hides section; availabilityStatus configurable.
+- All placeholder content clearly marked. Replace [NAMA PROYEK], whatsapp number, email, socials in src/config/site.ts before deployment.
+- Next phase (cron webDevReview): add more visual details, more polish, possibly real project content.

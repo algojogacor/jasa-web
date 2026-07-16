@@ -112,7 +112,7 @@ export function SkillsMatrix({ className }: { className?: string }) {
                 key={i}
                 cx={p.x}
                 cy={p.y}
-                r={4}
+                r={6}
                 fill={colorVar[skill.color]}
                 stroke="var(--ink)"
                 strokeWidth={1.5}

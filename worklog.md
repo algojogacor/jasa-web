@@ -792,3 +792,65 @@ Stage Summary:
   5. Add a "project type comparison" printable version (matrix as table for print).
   6. Consider adding a "service area map" visualization (Indonesia + remote/global).
   7. Add a "FAQ search/filter" feature (filter questions by keyword).
+
+---
+Task ID: 13
+Agent: webDevReview (cron round 10)
+Task: Implement priority recommendations (FAQ search, service area map, skills radar polish).
+
+Work Log:
+- Read worklog.md (tasks 1–12). Project stable with 28 sections, lint clean, analytics + cookie consent + privacy dashboard working.
+- Dev server was down (HTTP 000) — restarted via .zscripts/dev.sh supervisor (HTTP 200).
+- agent-browser QA: no console/runtime errors, no hydration mismatch, all 23 sections present, no horizontal overflow mobile (390) or desktop (1440).
+- Selected work focus: implement priority recommendations #7 (FAQ search), #6 (service area map), #4 (skills radar polish) from round 9's worklog.
+
+New features built:
+1. FAQ Search/Filter (enhanced FAQ.tsx, "use client"):
+   - Added search input with Search icon, clear (X) button, live count "X/16".
+   - Filters questions by keyword (matches Q + A text, case-insensitive).
+   - Empty state: "Tidak ada hasil untuk '{query}'" + "Tampilkan semua" button.
+   - Tracks faq_search events (query_length) for analytics.
+   - Preserves original question numbers (Q01-Q16) when filtered.
+   - Verified: typing "bot" filters to 3/16 matching questions (bot WhatsApp, Discord/Telegram bot, AI integration).
+
+2. ServiceAreaMap (src/components/arya/ServiceAreaMap.tsx, Server Component):
+   - Section id="service-area" S/21. Indonesia + Remote/Global coverage visualization.
+   - 2 region cards: Indonesia (teal, 6 cities: Jakarta/Bandung/Surabaya/Yogyakarta/Medan/Makassar) + Remote/Global (cobalt, 4 regions: Asia Tenggara/Australia/Eropa/Amerika).
+   - Each card: accent bar, MonoTag type label, city chips with colored bullets, mini SVG illustration (stylized Indonesia islands / globe).
+   - 3 info cards below: Zona waktu (WIB UTC+7), Komunikasi (WA·Email·Chat), Bahasa (ID·EN).
+   - Placed between About and FAQ in page.tsx.
+   - Verified: section renders, no overflow, VLM "visually consistent neobrutalism".
+
+3. SkillsMatrix polish (SkillsMatrix.tsx):
+   - Radar dots enlarged r=4 → r=6 per VLM feedback ("dots too small").
+   - Verified: larger dots more visible.
+
+Page composition (src/app/page.tsx):
+- Added ServiceAreaMap between About and FAQ.
+- Total sections now: 29 (was 28). Total section IDs: 24.
+
+Verification:
+- Lint: clean (bun run lint, no output).
+- tsc: only pre-existing skills/stock-analysis-skill error (not project code); zero src/ errors.
+- agent-browser: no console/runtime errors; FAQ search filters "bot" → 3/16 results; service-area section found; skills radar dots larger; all 24 sections present; no horizontal overflow mobile 390 or desktop 1440; no hydration mismatch.
+- VLM review: all 3 features render correctly (minor styling notes but functional).
+
+Stage Summary:
+- Current status: STABLE & FURTHER ENHANCED. All previous functionality intact + FAQ search + service area map + skills radar polish. 29 sections total, 24 section IDs.
+- Completed modifications: FAQ search/filter (keyword filtering + empty state + count + analytics), ServiceAreaMap (Indonesia + Remote/Global cards with city chips + map illustrations + timezone/comm/language info), SkillsMatrix radar dots enlarged.
+- Verification results: lint clean, tsc clean (src), no overflow mobile/desktop, no runtime errors, no hydration mismatch, all new features interactive-verified.
+- Unresolved issues / risks:
+  - ServiceAreaMap cities are config-driven placeholders — update with real serviced cities.
+  - FAQ search is client-side only (no server search) — fine for 16 questions, would need backend for larger datasets.
+  - VLM noted service area map illustration "underutilized" — could be enhanced with more detail, but current abstract style matches neobrutalism.
+  - BudgetEstimator + ProjectForm still use placeholder WhatsApp number (6281234567890) — replace with siteConfig.contact.whatsappLink before deployment.
+  - Testimonials still hidden (showTestimonials:false) — correct per spec.
+  - All project/portfolio content still placeholders — correct per spec.
+- Priority recommendations for next phase:
+  1. Add a "project budget calculator" export-to-PDF feature (print-friendly estimate summary) — still pending from round 9.
+  2. Add a "recent activity" feed (GitHub commits) via API — only if real data available.
+  3. Add a "project type comparison" printable version (matrix as table for print).
+  4. Add a "glossary" or "terms" section (explains technical terms for non-technical clients).
+  5. Consider adding a "project timeline estimator" interactive Gantt-style visualization.
+  6. Add a "client onboarding checklist" (what to prepare before starting a project).
+  7. Add a "tech stack decision tree" (interactive: answer 3-4 questions → recommended stack).

@@ -20,6 +20,7 @@ import { TransparencySection } from "@/components/arya/TransparencySection";
 import { PostLaunchSupport } from "@/components/arya/PostLaunchSupport";
 import { ProjectFit } from "@/components/arya/ProjectFit";
 import { About } from "@/components/arya/About";
+import { ServiceAreaMap } from "@/components/arya/ServiceAreaMap";
 import { FinalCTA } from "@/components/arya/FinalCTA";
 import { ChangelogStrip } from "@/components/arya/ChangelogStrip";
 import { CookieConsent } from "@/components/arya/CookieConsent";
@@ -99,6 +100,7 @@ export default function Home() {
         <PostLaunchSupport />
         <ProjectFit />
         <About />
+        <ServiceAreaMap />
         <FAQ />
         <FinalCTA />
         <ProjectForm />

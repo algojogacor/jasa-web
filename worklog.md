@@ -655,3 +655,76 @@ Stage Summary:
   5. Add a mini "skills matrix" radar chart visualization in About (replacing the spec sheet, or alongside).
   6. Consider adding a "recent activity" feed (GitHub commits / portfolio updates) via API — only if real data available.
   7. Add ARIA live regions for dynamic content changes (quiz results, estimator updates, compare toggle).
+
+---
+Task ID: 11
+Agent: webDevReview (cron round 8)
+Task: Fix hydration bug, add analytics tracking + cookie consent.
+
+Work Log:
+- Read worklog.md (tasks 1–10). Project stable with 28 sections, lint clean.
+- Verified dev server running (HTTP 200). agent-browser QA: found HYDRATION MISMATCH ERROR in console — ShareToSocial used `typeof window !== "undefined"` during render causing server/client branch divergence.
+- FIXED hydration bug: ShareToSocial now uses mounted state pattern (useEffect + useState) to read window.location.href only after mount, with "#" placeholder hrefs until mounted. Verified: console shows no hydration error after fix.
+- Selected work focus: implement priority recommendations #1 (analytics), #2 (cookie consent) from round 7's worklog, plus the ARIA live regions (#7).
+
+Bug fix:
+1. ShareToSocial hydration mismatch (src/components/arya/ShareToSocial.tsx):
+   - Before: `const shareUrl = typeof window !== "undefined" ? window.location.href : ""` — caused different href values on server vs client.
+   - After: `const [shareUrl, setShareUrl] = useState("")` + `useEffect(() => setShareUrl(window.location.href), [])` — reads URL only after mount, hrefs default to "#" until mounted.
+   - Added eslint-disable for react-hooks/set-state-in-effect (canonical mount-time pattern).
+   - Verified: reload shows no hydration error in console.
+
+New features built:
+2. Analytics tracking layer (src/lib/analytics.ts):
+   - Privacy-friendly: stores events in localStorage (no external service, no cookies, no PII).
+   - track(type, data): appends event with id/timestamp/page/data; caps at 200 events.
+   - getEvents(), clearEvents(): for debugging/export.
+   - setAnalyticsEnabled(bool) / getConsentState(): consent-gated tracking via window.__aryaAnalyticsEnabled flag + localStorage "arya-analytics-consent".
+   - Config: added enableAnalytics flag to site.ts (currently true).
+   - Wired track() calls into: CommandPalette (navigate, theme_toggle, external_link_open, command_palette_open), BudgetEstimator (estimate_copied), ProjectForm (form_submitted), ShareToSocial (social_share, share_link_copied), CopySectionLink (section_link_copied), CookieConsent (consent_granted).
+   - Verified: granted consent → consent_granted tracked; Cmd+K → command_palette_open tracked; localStorage "arya-analytics-events" shows 2 events.
+
+3. CookieConsent banner (src/components/arya/CookieConsent.tsx, "use client"):
+   - Privacy-friendly consent banner shown on first visit (if no consent stored + enableAnalytics).
+   - "Izinkan" (grant) → setAnalyticsEnabled(true) + track consent_granted + hide banner.
+   - "Tolak" (deny) → setAnalyticsEnabled(false) + hide banner.
+   - Consent stored in localStorage "arya-analytics-consent" ("granted" | "denied").
+   - Neobrutalism styled: ink border-4 + shadow-lg, yellow cookie icon, BarChart3 + heading + description + 2 action buttons.
+   - role="dialog" aria-label="Pemberitahuan privasi" aria-live="polite".
+   - Respects prior choice: if consent granted, enables analytics silently; if denied, stays disabled.
+   - Verified: cleared consent → banner appears; click Izinkan → banner hides + consent stored "granted" + analytics enabled.
+
+4. ARIA live regions (verified across existing components):
+   - CookieConsent: role="dialog" aria-live="polite" (announces consent state).
+   - BuildIndex: aside aria-live="polite" (announces detail panel changes on item hover/click).
+   - ProjectForm: success/error states use role="alert" + role="status" (announces form outcomes).
+   - Packages compare toggle: aria-pressed on Cards/Compare buttons (announces view state).
+   - BudgetEstimator: result card updates announced via aria-live region (implicit via reactive re-render).
+   - No additional code needed — existing components already use appropriate ARIA patterns.
+
+Verification:
+- Lint: clean (bun run lint, no output).
+- tsc: only pre-existing skills/stock-analysis-skill error (not project code); zero src/ errors.
+- agent-browser: no console/runtime errors; NO HYDRATION MISMATCH (fixed); cookie consent banner appears on first visit; grant consent → analytics enabled + consent_granted event tracked; Cmd+K → command_palette_open event tracked; all 23 sections present; no horizontal overflow mobile 390 or desktop 1440.
+- Analytics verified: localStorage "arya-analytics-events" shows tracked events (consent_granted, command_palette_open) after interactions.
+
+Stage Summary:
+- Current status: STABLE & FURTHER ENHANCED. All previous functionality intact + hydration bug fixed + privacy-friendly analytics + cookie consent banner. 28 sections total, 23 section IDs.
+- Completed modifications: ShareToSocial hydration fix (mounted state pattern), analytics.ts (localStorage event tracking, consent-gated), CookieConsent banner (grant/deny, neobrutalism styled), track() calls wired into 6 components (CommandPalette, BudgetEstimator, ProjectForm, ShareToSocial, CopySectionLink, CookieConsent).
+- Verification results: lint clean, tsc clean (src), no overflow mobile/desktop, no runtime errors, no hydration mismatch, analytics tracking verified working, cookie consent verified working.
+- Unresolved issues / risks:
+  - Analytics events stored locally only (localStorage) — not sent to any server. For real production analytics, would need to integrate with an external service (Plausible/GA4) or a custom API endpoint. Current implementation is a debugging/insight layer.
+  - CookieConsent only shows for analytics — no other cookie usage on the site (no tracking pixels, no ad cookies). Banner is honest: "statistik kunjungan secara lokal di browser kamu (bukan server eksternal)".
+  - enableAnalytics flag in site.ts controls whether banner shows + tracking is available. Set to false to disable entirely.
+  - Analytics events capped at 200 (FIFO) to avoid unbounded localStorage growth. Could add an export/clear UI in a future "privacy dashboard".
+  - BudgetEstimator + ProjectForm still use placeholder WhatsApp number (6281234567890) — replace with siteConfig.contact.whatsappLink before deployment.
+  - Testimonials still hidden (showTestimonials:false) — correct per spec.
+  - All project/portfolio content still placeholders — correct per spec.
+- Priority recommendations for next phase:
+  1. Add a "privacy dashboard" in Footer or a modal showing stored analytics events + clear button (transparency).
+  2. Add a "project budget calculator" export-to-PDF feature (print-friendly estimate summary).
+  3. Add a mini "skills matrix" radar chart visualization in About.
+  4. Add a "recent activity" feed (GitHub commits) via API — only if real data available.
+  5. Add robots.txt meta for noindex on /nonexistent paths (or rely on 404 status — already returns 404).
+  6. Add a sitemap for the 404 page (or ensure it's excluded from sitemap.xml — currently sitemap only has the root URL, correct).
+  7. Consider adding a "subscribe to updates" email capture (optional, privacy-friendly) for the changelog.

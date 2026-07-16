@@ -1119,3 +1119,9 @@ export const changelog: ChangelogEntry[] = [
 ];
 
 export const showChangelog = true;
+
+/* ---------------- Analytics ---------------- */
+// Privacy-friendly local analytics (localStorage, no external service, no cookies).
+// Events: button clicks, form interactions, command palette, copy-link, share, theme toggle.
+export const enableAnalytics = true;
+

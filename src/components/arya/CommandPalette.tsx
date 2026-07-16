@@ -5,6 +5,7 @@ import { Command as CommandPrimitive } from "cmdk";
 import { Search, CornerDownLeft, ArrowUpRight, MessageCircle, Moon, Sun, type LucideIcon } from "lucide-react";
 import { navLinks, siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
+import { track } from "@/lib/analytics";
 
 type CommandItem = {
   id: string;
@@ -28,6 +29,7 @@ export function CommandPalette() {
   const jumpTo = useCallback((href: string) => {
     const el = document.querySelector(href);
     if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    track("command_palette_navigate", { target: href });
     setOpen(false);
   }, []);
 
@@ -39,11 +41,13 @@ export function CommandPalette() {
     } catch {
       /* ignore */
     }
+    track("theme_toggle", { theme: isDark ? "light" : "dark" });
     setOpen(false);
   }, []);
 
   const openExternal = useCallback((url: string) => {
     window.open(url, "_blank", "noopener,noreferrer");
+    track("external_link_open", { url });
     setOpen(false);
   }, []);
 
@@ -78,7 +82,10 @@ export function CommandPalette() {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setOpen((o) => !o);
+        setOpen((o) => {
+          if (!o) track("command_palette_open", { method: "keyboard" });
+          return !o;
+        });
       }
       if (e.key === "Escape" && open) {
         setOpen(false);

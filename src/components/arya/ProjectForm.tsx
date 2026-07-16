@@ -5,6 +5,7 @@ import { ArrowUpRight, Check, Loader2, AlertCircle, ExternalLink } from "lucide-
 import { projectForm, siteConfig } from "@/config/site";
 import { Section, SectionHeader, MonoTag } from "./primitives";
 import { useToast } from "@/hooks/use-toast";
+import { track } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 
 type Status = "idle" | "loading" | "success" | "error";
@@ -108,6 +109,7 @@ export function ProjectForm() {
       setWhatsappUrl(data.whatsappUrl);
       setStatus("success");
       clearDraft();
+      track("form_submitted", { projectType: payload.projectType, hasBudget: !!payload.budget });
       toast({
         title: "Brief siap dikirim!",
         description: "Lanjutkan ke WhatsApp untuk mengirimkannya.",

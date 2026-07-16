@@ -10,6 +10,7 @@ import {
 } from "@/config/site";
 import { Section, SectionHeader, MonoTag, DecorativeShape } from "./primitives";
 import { useToast } from "@/hooks/use-toast";
+import { track } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 
 /**
@@ -81,6 +82,7 @@ Perkiraan waktu: ${result.daysLow}–${result.daysHigh} hari
     try {
       await navigator.clipboard.writeText(estimateText);
       setCopied(true);
+      track("estimate_copied", { projectType, features: selectedFeatures.length, timeline });
       toast({
         title: "Estimasi disalin!",
         description: "Ringkasan estimasi sudah di clipboard. Tempel ke WhatsApp atau email.",

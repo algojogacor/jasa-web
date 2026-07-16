@@ -22,6 +22,7 @@ import { ProjectFit } from "@/components/arya/ProjectFit";
 import { About } from "@/components/arya/About";
 import { FinalCTA } from "@/components/arya/FinalCTA";
 import { ChangelogStrip } from "@/components/arya/ChangelogStrip";
+import { CookieConsent } from "@/components/arya/CookieConsent";
 import { Footer } from "@/components/arya/Footer";
 
 // Lazy-load below-the-fold interactive client components to reduce initial JS bundle.
@@ -74,6 +75,7 @@ export default function Home() {
       <Navigation />
       <KeyboardShortcuts />
       <CommandPalette />
+      <CookieConsent />
       <main id="main-content" className="flex-1">
         <Hero />
         <TrustStrip />

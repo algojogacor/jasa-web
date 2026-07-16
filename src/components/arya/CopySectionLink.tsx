@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Link2, Check } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { track } from "@/lib/analytics";
 
 /**
  * CopySectionLink — small "#" anchor icon that copies the section URL on click.
@@ -24,6 +25,7 @@ export function CopySectionLink({
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
+      track("section_link_copied", { section: id });
       setTimeout(() => setCopied(false), 2000);
     } catch {
       // fallback

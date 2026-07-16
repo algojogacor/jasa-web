@@ -6,6 +6,7 @@ import {
   MonoTag,
   DecorativeShape,
 } from "./primitives";
+import { BeforeAfterSlider } from "./BeforeAfterSlider";
 import { ArrowUpRight } from "lucide-react";
 import type { CSSProperties } from "react";
 
@@ -47,9 +48,12 @@ export function ExistingProjectReview() {
         />
 
         <div className="grid grid-cols-1 gap-8 md:grid-cols-[0.9fr_1.1fr] md:items-center md:gap-12">
-          {/* Left: illustration */}
+          {/* Left: interactive before/after slider */}
           <div className="order-2 md:order-1">
-            <OldCodeIllustration className="mx-auto w-full max-w-sm" />
+            <BeforeAfterSlider />
+            <p className="mt-3 text-center font-mono-label text-[10px] font-bold uppercase tracking-wider text-ink/60">
+              Contoh interaktif · Geser atau gunakan tombol panah
+            </p>
           </div>
 
           {/* Right: heading + description + CTA + disclaimer */}
@@ -85,109 +89,6 @@ export function ExistingProjectReview() {
         </div>
       </article>
     </Section>
-  );
-}
-
-/**
- * OldCodeIllustration — original neobrutalism SVG: a browser window showing
- * messy legacy code, with a warning triangle overlapping the top-right corner
- * and a circular refresh arrow at the bottom-right. Purely decorative.
- */
-function OldCodeIllustration({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 240 200"
-      fill="none"
-      className={className}
-      aria-hidden
-      role="presentation"
-    >
-      {/* Stacked back code block (depth) */}
-      <rect
-        x="36"
-        y="50"
-        width="170"
-        height="116"
-        rx="8"
-        fill="var(--cream)"
-        stroke="var(--ink)"
-        strokeWidth="3"
-      />
-
-      {/* Browser window */}
-      <rect
-        x="18"
-        y="30"
-        width="184"
-        height="124"
-        rx="8"
-        fill="var(--surface)"
-        stroke="var(--ink)"
-        strokeWidth="3"
-      />
-      {/* Top bar */}
-      <path
-        d="M18 38 a8 8 0 0 1 8 -8 h168 a8 8 0 0 1 8 8 v14 h-184 z"
-        fill="var(--cobalt)"
-        stroke="var(--ink)"
-        strokeWidth="3"
-      />
-      {/* Traffic-light dots */}
-      <circle cx="32" cy="41" r="3.6" fill="var(--yellow)" stroke="var(--ink)" strokeWidth="2" />
-      <circle cx="46" cy="41" r="3.6" fill="var(--coral)" stroke="var(--ink)" strokeWidth="2" />
-      <circle cx="60" cy="41" r="3.6" fill="var(--teal)" stroke="var(--ink)" strokeWidth="2" />
-      {/* URL bar */}
-      <rect
-        x="78"
-        y="36"
-        width="112"
-        height="10"
-        rx="2"
-        fill="var(--surface)"
-        stroke="var(--ink)"
-        strokeWidth="2"
-      />
-
-      {/* Messy legacy code lines */}
-      <rect x="32" y="66" width="124" height="6" rx="1" fill="var(--ink)" opacity="0.85" />
-      <rect x="42" y="80" width="104" height="6" rx="1" fill="var(--cobalt)" />
-      <rect x="42" y="94" width="82" height="6" rx="1" fill="var(--ink)" opacity="0.55" />
-      <rect x="32" y="108" width="116" height="6" rx="1" fill="var(--teal)" />
-      <rect x="42" y="122" width="64" height="6" rx="1" fill="var(--ink)" opacity="0.7" />
-      <rect x="32" y="138" width="96" height="6" rx="1" fill="var(--coral)" />
-
-      {/* Warning triangle (top-right overlap) */}
-      <g transform="translate(166 -8)">
-        <path
-          d="M30 6 L54 48 L6 48 Z"
-          fill="var(--yellow)"
-          stroke="var(--ink)"
-          strokeWidth="3"
-          strokeLinejoin="round"
-        />
-        <rect x="27" y="20" width="6" height="16" rx="1" fill="var(--ink)" />
-        <circle cx="30" cy="42" r="2.6" fill="var(--ink)" />
-      </g>
-
-      {/* Refresh arrow (bottom-right overlap) */}
-      <g transform="translate(178 120)">
-        <path
-          d="M26 6 A20 20 0 1 1 6 26"
-          fill="none"
-          stroke="var(--coral)"
-          strokeWidth="4"
-          strokeLinecap="round"
-        />
-        <path
-          d="M26 6 L33 6 L33 13"
-          fill="none"
-          stroke="var(--coral)"
-          strokeWidth="4"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </g>
-    </svg>
   );
 }
 

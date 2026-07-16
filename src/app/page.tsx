@@ -1,5 +1,6 @@
 import { Navigation } from "@/components/arya/Navigation";
 import { ScrollProgress } from "@/components/arya/ScrollProgress";
+import { KeyboardShortcuts } from "@/components/arya/KeyboardShortcuts";
 import { Hero } from "@/components/arya/Hero";
 import { TrustStrip } from "@/components/arya/TrustStrip";
 import { Services } from "@/components/arya/Services";
@@ -12,6 +13,8 @@ import { ClientDeliverables } from "@/components/arya/ClientDeliverables";
 import { WhatIHandle } from "@/components/arya/WhatIHandle";
 import { ProjectCategories } from "@/components/arya/ProjectCategories";
 import { Packages } from "@/components/arya/Packages";
+import { ResponsibilityMatrix } from "@/components/arya/ResponsibilityMatrix";
+import { BudgetEstimator } from "@/components/arya/BudgetEstimator";
 import { Process } from "@/components/arya/Process";
 import { ExistingProjectReview } from "@/components/arya/ExistingProjectReview";
 import { TransparencySection } from "@/components/arya/TransparencySection";
@@ -28,6 +31,7 @@ export default function Home() {
     <div className="flex min-h-screen flex-col bg-background">
       <ScrollProgress />
       <Navigation />
+      <KeyboardShortcuts />
       <main id="main-content" className="flex-1">
         <Hero />
         <TrustStrip />
@@ -41,6 +45,8 @@ export default function Home() {
         <WhatIHandle />
         <ProjectCategories />
         <Packages />
+        <ResponsibilityMatrix />
+        <BudgetEstimator />
         <Process />
         <ExistingProjectReview />
         <TransparencySection />

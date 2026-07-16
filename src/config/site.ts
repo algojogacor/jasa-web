@@ -571,6 +571,81 @@ export const existingReview = {
     "Existing codebases are reviewed before scope, pricing, and timeline are confirmed.",
 } as const;
 
+/* ---------------- Budget estimator ---------------- */
+// Honest rough ranges. Multipliers are indicative, not quoted prices.
+export type EstimateOption = {
+  key: string;
+  label: string;
+  base: number; // base cost in IDR (juta = millions)
+  days: number; // base days
+};
+
+export const estimateProjectTypes: EstimateOption[] = [
+  { key: "landing", label: "Landing Page", base: 2.5, days: 5 },
+  { key: "website", label: "Business Website", base: 5, days: 10 },
+  { key: "redesign", label: "Redesign", base: 4, days: 8 },
+  { key: "refactor", label: "Refactor / Debug", base: 3, days: 6 },
+  { key: "dashboard", label: "Dashboard / System", base: 9, days: 18 },
+  { key: "webapp", label: "Custom Web App", base: 12, days: 24 },
+  { key: "wabot", label: "WhatsApp Bot", base: 4, days: 8 },
+  { key: "discordbot", label: "Discord / Telegram Bot", base: 3.5, days: 7 },
+  { key: "aichat", label: "AI Chatbot", base: 7, days: 14 },
+  { key: "automation", label: "Automation / Integration", base: 6, days: 12 },
+];
+
+export type EstimateFeature = {
+  key: string;
+  label: string;
+  addCost: number; // additional cost in juta
+  addDays: number;
+};
+
+export const estimateFeatures: EstimateFeature[] = [
+  { key: "auth", label: "Login / Auth", addCost: 1.5, addDays: 3 },
+  { key: "database", label: "Database / CRUD", addCost: 2, addDays: 4 },
+  { key: "payment", label: "Payment Gateway", addCost: 2.5, addDays: 4 },
+  { key: "ai", label: "AI Integration", addCost: 3, addDays: 5 },
+  { key: "admin", label: "Admin Panel", addCost: 2, addDays: 4 },
+  { key: "multilang", label: "Multi-language", addCost: 1, addDays: 2 },
+  { key: "seo", label: "Advanced SEO", addCost: 0.8, addDays: 1 },
+  { key: "analytics", label: "Analytics / Tracking", addCost: 0.5, addDays: 1 },
+  { key: "wa", label: "WhatsApp Integration", addCost: 1.5, addDays: 2 },
+  { key: "api", label: "Third-party API", addCost: 1.8, addDays: 3 },
+];
+
+export const estimateTimelineOptions = [
+  { key: "rush", label: "Rush (< 1 minggu)", multiplier: 1.4 },
+  { key: "normal", label: "Normal (2–4 minggu)", multiplier: 1 },
+  { key: "flex", label: "Fleksibel (> 1 bulan)", multiplier: 0.9 },
+] as const;
+
+export const estimateDisclaimer =
+  "Angka di atas adalah perkiraan kasar berdasarkan jenis proyek, fitur, dan timeline yang dipilih. Estimasi akurat diberikan setelah brief dan pemeriksaan kebutuhan. Biaya domain, hosting, API, model AI, dan layanan pihak ketiga umumnya ditanggung terpisah oleh klien.";
+
+/* ---------------- Responsibility matrix ---------------- */
+export type ResponsibilityRow = {
+  task: string;
+  arya: "full" | "partial" | "none";
+  client: "full" | "partial" | "none";
+};
+
+export const responsibilityMatrix: ResponsibilityRow[] = [
+  { task: "Memahami kebutuhan & ruang lingkup", arya: "full", client: "partial" },
+  { task: "Menyusun struktur & alur halaman", arya: "full", client: "none" },
+  { task: "Desain antarmuka (UI)", arya: "full", client: "partial" },
+  { task: "Konten utama (teks, gambar, brand)", arya: "partial", client: "full" },
+  { task: "Pengembangan frontend", arya: "full", client: "none" },
+  { task: "Pengembangan backend & database", arya: "full", client: "none" },
+  { task: "Integrasi API & layanan pihak ketiga", arya: "full", client: "partial" },
+  { task: "Akses akun / API / platform", arya: "none", client: "full" },
+  { task: "Pengujian (desktop & mobile)", arya: "full", client: "partial" },
+  { task: "Deployment ke hosting", arya: "full", client: "partial" },
+  { task: "Biaya domain, hosting, API", arya: "none", client: "full" },
+  { task: "Dokumentasi & handover", arya: "full", client: "none" },
+  { task: "Bug-fix warranty pasca-launch", arya: "full", client: "partial" },
+  { task: "Konten update rutin (maintenance)", arya: "partial", client: "partial" },
+];
+
 /* ---------------- Transparency ---------------- */
 export const transparencyPoints = [
   "WhatsApp automation dapat menggunakan koneksi web-based atau WhatsApp Business API resmi.",

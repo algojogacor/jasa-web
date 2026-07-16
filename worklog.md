@@ -211,3 +211,85 @@ Stage Summary:
   4. Add a "before/after" slider component for the ExistingProjectReview section (interactive redesign demo).
   5. Consider adding a small blog/notes teaser section (1-3 recent posts) to build SEO + trust — only if real content exists.
   6. Performance: consider lazy-loading below-the-fold section illustrations with next/dynamic to reduce initial JS.
+
+---
+Task ID: 5
+Agent: webDevReview (cron round 2)
+Task: QA current site, implement priority recommendations (budget estimator, responsibility matrix, before/after slider, keyboard shortcuts).
+
+Work Log:
+- Read worklog.md (tasks 1–4). Project stable with 23 sections, lint clean, browser-verified.
+- Verified dev server running (HTTP 200). agent-browser QA: no console/runtime errors, all 18 sections present, no horizontal overflow mobile (390) or desktop (1440). FAQ accordion, project form WhatsApp flow, mobile drawer, scroll-progress/back-to-top all still working.
+- Selected work focus: implement the 4 priority recommendations from round 1's worklog.
+
+New features built:
+1. BudgetEstimator (src/components/arya/BudgetEstimator.tsx, "use client"):
+   - Interactive rough-estimate widget (section id="estimator" S/17).
+   - 3-step controls: project type (10 options) + features (10 toggleable) + timeline (3 options).
+   - Computes cost range (Rp juta) + time range (days) with honest ±15-25% spread + timeline multiplier.
+   - Dark result card (ink bg) with Wallet/Clock icons, yellow/teal accent numbers.
+   - Yellow summary card + "Kirim estimasi ke WhatsApp" button (generates prefilled wa.me link with all estimate details).
+   - Reset button. estimateDisclaimer clearly states it's a rough estimate, not a quote.
+   - Config: added estimateProjectTypes, estimateFeatures, estimateTimelineOptions, estimateDisclaimer to site.ts.
+   - Verified: initial state Rp 7.2–10.6 jt / 14–21 hari; clicking Dashboard/System → Rp 10.6–15.6 jt / 22–31 hari; WhatsApp link prefilled with correct message.
+
+2. ResponsibilityMatrix (src/components/arya/ResponsibilityMatrix.tsx, Server Component):
+   - Section id="responsibilities" S/18. 3-column table: Task / Arya / Klien.
+   - 14 task rows with full(●)/partial(◐)/none(○) responsibility levels.
+   - Color-coded cells: teal=full, yellow=partial, cream=none. Header row: ink/cobalt/coral.
+   - Legend bar below + DecorativeShape accent. Striped rows for readability.
+   - Accessible: role="cell" + aria-label + sr-only text for screen readers.
+   - Config: added responsibilityMatrix + ResponsibilityRow type to site.ts.
+
+3. BeforeAfterSlider (src/components/arya/BeforeAfterSlider.tsx, "use client"):
+   - Interactive draggable comparison slider (pointer + keyboard accessible).
+   - "Before": intentionally messy old website (tiny low-contrast nav, misaligned heading, blurry img placeholder, misaligned cards, bad buttons, floating artifacts).
+   - "After": clean neobrutalism redesign (bold typography, cobalt/teal/coral tiles, yellow highlight, proper buttons).
+   - Slider handle: prominent yellow square (h-12 w-12) with nb-border-4 + MoveHorizontal icon, role="slider" with aria-valuemin/max/now.
+   - Keyboard: ArrowLeft/Right (±5%), Home/End (0/100%). Pointer: drag to position.
+   - BEFORE/AFTER labels + "← geser untuk bandingkan →" hint.
+   - Integrated into ExistingProjectReview (replaced static OldCodeIllustration SVG).
+   - Verified: drag moves slider to 91%, keyboard arrows work, clip-path reveals before/after layers.
+
+4. KeyboardShortcuts (src/components/arya/KeyboardShortcuts.tsx, "use client"):
+   - Press ? to toggle shortcuts overlay (or click ? button bottom-left).
+   - 14 shortcuts listed: g+[s/w/b/c/k/p/r/m/a/f/e/t] for section navigation, ? for help, Esc to close.
+   - "g" prefix system: press g, then a section key within 1s to jump.
+   - Overlay: role="dialog" aria-modal, scroll-locked, Escape closes, kbd-styled keys.
+   - Doesn't interfere with form typing (checks INPUT/TEXTAREA/SELECT/contentEditable).
+   - Verified: button click opens overlay, shows all 14 shortcuts, Escape closes; g+s navigates to Services (scrollY 1314).
+
+Polish improvements:
+5. BeforeAfterSlider handle: w-1 → w-2, h-10 → h-12, bg-cream → bg-[var(--yellow)], nb-border-2 → nb-border-4, icon h-5 → h-6 with strokeWidth 2.5 (more prominent per VLM feedback).
+6. BeforePreview: enriched from generic blocks to realistic messy old site (tiny nav, off-center heading, 3 lines of tiny body text, "img_01.jpg" placeholder, misaligned cards with mt-2/-mt-1 offsets, tiny low-contrast buttons, 3 floating artifacts).
+
+Page composition (src/app/page.tsx):
+- Added KeyboardShortcuts (renders after Navigation, fixed overlay + button).
+- Inserted ResponsibilityMatrix between Packages and Process.
+- Inserted BudgetEstimator between ResponsibilityMatrix and Process.
+- ExistingProjectReview now uses BeforeAfterSlider (removed OldCodeIllustration).
+- Total sections now: 25 (was 23). Total section IDs: 20.
+
+Verification:
+- Lint: clean (bun run lint, no output).
+- tsc: only pre-existing skills/stock-analysis-skill error (not project code); zero src/ errors.
+- agent-browser: no console/runtime errors; new section IDs (responsibilities, estimator) found; BudgetEstimator reactive (verified project-type change updates result + WhatsApp link); BeforeAfterSlider draggable (verified 91% position); KeyboardShortcuts overlay opens/closes (button + Escape); g+s navigation works.
+- No horizontal overflow on mobile 390 or desktop 1440 (scanned all 20 sections on both).
+- VLM review of 3 new sections: all render with intended neobrutalism; addressed "slider handle unclear" + "before mockup too generic" feedback with polish improvements.
+
+Stage Summary:
+- Current status: STABLE & FURTHER ENHANCED. All previous functionality intact + 4 new feature components + 2 polish improvements. 25 sections total, 20 section IDs.
+- Completed modifications: BudgetEstimator (interactive cost/time calculator with WhatsApp export), ResponsibilityMatrix (who-handles-what table), BeforeAfterSlider (interactive redesign demo replacing static illustration), KeyboardShortcuts (overlay + g+key navigation), slider handle + before mockup polish.
+- Verification results: lint clean, tsc clean (src), no overflow mobile/desktop, no runtime errors, all new features interactive-verified.
+- Unresolved issues / risks:
+  - BudgetEstimator uses placeholder WhatsApp number (6281234567890) — replace with real number from siteConfig.contact.whatsappLink before deployment.
+  - KeyboardShortcuts ? button (bottom-left) may overlap with back-to-top button (bottom-right) on very small screens — both are fixed and positioned on opposite sides, so no actual overlap, but visual density on mobile could be reviewed.
+  - Testimonials still hidden (showTestimonials:false) — correct per spec.
+  - All project/portfolio content still placeholders — correct per spec.
+- Priority recommendations for next phase:
+  1. Add a "project type comparison" interactive tool (e.g., "Website vs Web App vs Bot — which fits your need?" quiz/flowchart).
+  2. Add a dark mode toggle (the design system already has .dark tokens — wire up a theme switcher with localStorage persistence).
+  3. Add a "share estimate" feature (copy estimate summary to clipboard or generate a shareable link).
+  4. Add lazy-loading for below-the-fold interactive components (BudgetEstimator, BeforeAfterSlider, KeyboardShortcuts) via next/dynamic to reduce initial JS bundle.
+  5. Add a mini "availability calendar" or "current capacity" indicator (e.g., "0/3 slots open this month") — honest, configurable.
+  6. Add Open Graph image generation (dynamic OG image with the ARYA monogram + availability status for social sharing).

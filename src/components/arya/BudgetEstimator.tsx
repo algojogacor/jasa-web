@@ -9,6 +9,7 @@ import {
   estimateDisclaimer,
 } from "@/config/site";
 import { Section, SectionHeader, MonoTag, DecorativeShape } from "./primitives";
+import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 
 /**
@@ -21,6 +22,7 @@ export function BudgetEstimator() {
   const [selectedFeatures, setSelectedFeatures] = useState<string[]>(["database", "wa"]);
   const [timeline, setTimeline] = useState<(typeof estimateTimelineOptions)[number]["key"]>("normal");
   const [copied, setCopied] = useState(false);
+  const { toast } = useToast();
 
   const result = useMemo(() => {
     const pt = estimateProjectTypes.find((p) => p.key === projectType)!;
@@ -79,6 +81,10 @@ Perkiraan waktu: ${result.daysLow}–${result.daysHigh} hari
     try {
       await navigator.clipboard.writeText(estimateText);
       setCopied(true);
+      toast({
+        title: "Estimasi disalin!",
+        description: "Ringkasan estimasi sudah di clipboard. Tempel ke WhatsApp atau email.",
+      });
       setTimeout(() => setCopied(false), 2000);
     } catch {
       // fallback: select-and-copy via textarea
@@ -89,9 +95,17 @@ Perkiraan waktu: ${result.daysLow}–${result.daysHigh} hari
       try {
         document.execCommand("copy");
         setCopied(true);
+        toast({
+          title: "Estimasi disalin!",
+          description: "Ringkasan estimasi sudah di clipboard.",
+        });
         setTimeout(() => setCopied(false), 2000);
       } catch {
-        /* noop */
+        toast({
+          title: "Gagal menyalin",
+          description: "Salin manual atau gunakan tombol WhatsApp.",
+          variant: "destructive",
+        });
       }
       document.body.removeChild(ta);
     }

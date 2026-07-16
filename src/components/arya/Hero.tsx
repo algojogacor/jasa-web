@@ -1,6 +1,7 @@
 import { ArrowUpRight } from "lucide-react";
 import { hero, siteConfig } from "@/config/site";
 import { DecorativeShape, MonoTag } from "./primitives";
+import { AvailabilityIndicator } from "./AvailabilityIndicator";
 
 export function Hero() {
   return (
@@ -29,16 +30,7 @@ export function Hero() {
         {/* Left column */}
         <div className="flex flex-col gap-6">
           <div className="flex flex-wrap items-center gap-3">
-            <span className="inline-flex items-center gap-2 bg-ink px-3 py-2 font-mono-label text-xs font-bold uppercase tracking-wider text-cream nb-border-2 nb-shadow-sm">
-              <span
-                aria-hidden
-                className="relative inline-flex h-2.5 w-2.5"
-              >
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--teal)] opacity-60" />
-                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[var(--teal)]" />
-              </span>
-              {siteConfig.availabilityStatus}
-            </span>
+            <AvailabilityIndicator variant="compact" />
             <span className="font-mono-label text-xs font-bold uppercase tracking-[0.18em] text-ink">
               {hero.intro}
             </span>
@@ -91,26 +83,29 @@ export function Hero() {
             ))}
           </div>
 
-          {/* Mini trust row — honest, no fake numbers */}
-          <div className="mt-2 grid grid-cols-3 gap-0 nb-border-2 nb-shadow-sm bg-[var(--surface)]">
-            <div className="border-r-2 border-ink p-3 sm:p-4" style={{ borderRight: "2px solid var(--ink)" }}>
-              <p className="font-display text-2xl font-black leading-none sm:text-3xl">1:1</p>
-              <p className="mt-1 font-mono-label text-[9px] font-bold uppercase tracking-wider text-ink/60 sm:text-[10px]">
-                Direct dev
-              </p>
+          {/* Mini trust row + availability — honest, no fake numbers */}
+          <div className="mt-2 grid grid-cols-1 gap-0 sm:grid-cols-[1fr_auto]">
+            <div className="grid grid-cols-3 gap-0 nb-border-2 nb-shadow-sm bg-[var(--surface)]">
+              <div className="border-r-2 border-ink p-3 sm:p-4" style={{ borderRight: "2px solid var(--ink)" }}>
+                <p className="font-display text-2xl font-black leading-none sm:text-3xl">1:1</p>
+                <p className="mt-1 font-mono-label text-[9px] font-bold uppercase tracking-wider text-ink/60 sm:text-[10px]">
+                  Direct dev
+                </p>
+              </div>
+              <div className="border-r-2 border-ink p-3 sm:p-4" style={{ borderRight: "2px solid var(--ink)" }}>
+                <p className="font-display text-2xl font-black leading-none sm:text-3xl">5</p>
+                <p className="mt-1 font-mono-label text-[9px] font-bold uppercase tracking-wider text-ink/60 sm:text-[10px]">
+                  Service areas
+                </p>
+              </div>
+              <div className="p-3 sm:p-4">
+                <p className="font-display text-2xl font-black leading-none sm:text-3xl">∞</p>
+                <p className="mt-1 font-mono-label text-[9px] font-bold uppercase tracking-wider text-ink/60 sm:text-[10px]">
+                  Scope clarity
+                </p>
+              </div>
             </div>
-            <div className="border-r-2 border-ink p-3 sm:p-4" style={{ borderRight: "2px solid var(--ink)" }}>
-              <p className="font-display text-2xl font-black leading-none sm:text-3xl">5</p>
-              <p className="mt-1 font-mono-label text-[9px] font-bold uppercase tracking-wider text-ink/60 sm:text-[10px]">
-                Service areas
-              </p>
-            </div>
-            <div className="p-3 sm:p-4">
-              <p className="font-display text-2xl font-black leading-none sm:text-3xl">∞</p>
-              <p className="mt-1 font-mono-label text-[9px] font-bold uppercase tracking-wider text-ink/60 sm:text-[10px]">
-                Scope clarity
-              </p>
-            </div>
+            <AvailabilityIndicator className="sm:border-l-0 sm:nb-border-l-0" />
           </div>
         </div>
 

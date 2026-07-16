@@ -366,3 +366,70 @@ Stage Summary:
   5. Add a small "recent updates / changelog" strip (honest, configurable) to show the site is actively maintained.
   6. Add form auto-save to localStorage (draft persistence for ProjectForm so users don't lose input on accidental refresh).
   7. Consider adding a toast notification system for the copy-estimate + form-submit success states (currently inline feedback only).
+
+---
+Task ID: 7
+Agent: webDevReview (cron round 4)
+Task: QA current site, implement priority recommendations (availability indicator wiring, form auto-save, toast system, OG image).
+
+Work Log:
+- Read worklog.md (tasks 1–6). Project stable with 26 sections, lint clean, browser-verified.
+- Verified dev server running (HTTP 200). agent-browser QA: no console/runtime errors, all 21 sections present, no horizontal overflow mobile (390) or desktop (1440). Dark mode toggle verified working (light↔dark). All previous features intact.
+- Selected work focus: implement priority recommendations #1 (wire AvailabilityIndicator), #6 (form auto-save), #7 (toast system), #2 (OG image) from round 3's worklog.
+
+New features built:
+1. AvailabilityIndicator wiring (Hero + Footer):
+   - Hero: replaced static text availability badge with <AvailabilityIndicator variant="compact" /> — now shows "2/3 SLOTS · JULI 2026" with animated teal dot. Also added <AvailabilityIndicator /> (full variant) next to the mini-stats row (capacity card with bar).
+   - Footer: replaced static availability badge with <AvailabilityIndicator variant="compact" tone="dark" /> (dark-toned for ink bg).
+   - Enhanced AvailabilityIndicator with new `tone` prop ("light" | "dark") — dark tone uses #1d1c18 surface + cream text + cream/10 bar track + adjusted label colors for dark backgrounds.
+   - Verified: Hero shows "2/3 SLOTS · JULI 2026" compact badge + full capacity card; Footer shows dark-toned compact badge.
+
+2. Form Auto-Save (ProjectForm):
+   - Added localStorage draft persistence (DRAFT_KEY = "arya-project-draft").
+   - useEffect restores draft on mount (sets field values via formRef.current.elements.namedItem) + sets draftRestored=true.
+   - onChange handler on form → debounced auto-save via requestAnimationFrame (collects all 10 draft fields → JSON.stringify → localStorage.setItem).
+   - clearDraft() on successful submit (localStorage.removeItem).
+   - "Draft sebelumnya dipulihkan otomatis" teal banner with "Hapus draft" button (clears draft + resets form).
+   - Fixed lint: react-hooks/set-state-in-effect on setDraftRestored in useEffect (eslint-disable — canonical pattern for mount-time state restoration).
+   - Verified: typed "Test User Autocomplete" / testauto@email.com / mainNeed → localStorage draft saved → reloaded page → banner shown + name field restored.
+
+3. Toast Notification System (shadcn useToast):
+   - BudgetEstimator copyEstimate(): fires toast "Estimasi disalin!" / "Ringkasan estimasi sudah di clipboard. Tempel ke WhatsApp atau email." on success; destructive variant "Gagal menyalin" on failure.
+   - ProjectForm handleSubmit(): fires toast "Brief siap dikirim!" / "Lanjutkan ke WhatsApp untuk mengirimkannya." on success.
+   - Uses existing shadcn Toaster (radix-toast based) already in layout.tsx.
+   - Verified via VLM: copy-estimate toast visible bottom-right "Estimasi disalin!"; form-submit toast visible bottom-right "Brief siap dikirim!".
+
+4. Dynamic OG Image (src/app/opengraph-image.tsx):
+   - next/og ImageResponse, edge runtime, 1200×630 PNG.
+   - Neobrutalism social card: cream bg, ARYA monogram (cobalt A), role label, headline "WEBSITES. SYSTEMS. BOTS. AI." + yellow "BUILT TO ACTUALLY WORK." callout, availability status badge, URL.
+   - Decorative shapes: yellow rotated A square, coral circle, teal diamond.
+   - Fixed: display:"inline-block" not supported by next/og → changed to display:"flex" with alignSelf:"flex-start".
+   - Auto-wired into metadata (Next.js convention: opengraph-image.tsx in app dir auto-detects).
+   - Verified: GET /opengraph-image → 200 image/png, 1200×630, VLM confirmed "clean neobrutalist aesthetic, text highly readable, polished, no major issues".
+
+Verification:
+- Lint: clean (bun run lint, no output) after fixing 2× react-hooks/set-state-in-effect.
+- tsc: only pre-existing skills/stock-analysis-skill error (not project code); zero src/ errors.
+- agent-browser: no console/runtime errors; Hero compact availability badge "2/3 SLOTS · JULI 2026" + full capacity card; Footer dark-toned badge; form auto-save works (typed → saved → reloaded → restored + banner); copy-estimate toast visible (VLM-confirmed); form-submit toast visible (VLM-confirmed); OG image 200 image/png (VLM-confirmed polished).
+- No horizontal overflow on mobile 390 or desktop 1440 (scanned all 21 sections on both).
+
+Stage Summary:
+- Current status: STABLE & FURTHER ENHANCED. All previous functionality intact + availability indicator wired into Hero/Footer + form auto-save with draft restore + toast notifications + dynamic OG image. 26 sections total, 21 section IDs.
+- Completed modifications: AvailabilityIndicator wired into Hero (compact + full) + Footer (compact dark) with new tone prop, ProjectForm auto-save (localStorage + restore banner + clear on submit), toast system (BudgetEstimator copy + ProjectForm success), dynamic OG image (next/og, neobrutalism social card).
+- Verification results: lint clean, tsc clean (src), no overflow mobile/desktop, no runtime errors, all new features interactive-verified + VLM-confirmed.
+- Unresolved issues / risks:
+  - AvailabilityIndicator full variant in Hero adds visual density — verified no overflow, but may want to review on very small screens (320px) for layout balance.
+  - Form auto-save stores all 10 fields in localStorage (no sensitive data — only name/contact/project details); cleared on successful submit. Privacy-friendly: no server storage until submit.
+  - OG image uses edge runtime — verify hosting supports edge functions before deployment (Vercel/Cloudflare do).
+  - Toast viewport position (bottom-right) may overlap with back-to-top button (also bottom-right) — both fixed; back-to-top appears only after 600px scroll, toast auto-dismisses in 5s, so brief overlap possible but acceptable.
+  - BudgetEstimator + ProjectForm still use placeholder WhatsApp number (6281234567890) — replace with siteConfig.contact.whatsappLink before deployment.
+  - Testimonials still hidden (showTestimonials:false) — correct per spec.
+  - All project/portfolio content still placeholders — correct per spec.
+- Priority recommendations for next phase:
+  1. Add lazy-loading for below-the-fold interactive components (BudgetEstimator, ProjectFitQuiz, BeforeAfterSlider, KeyboardShortcuts, ProjectForm) via next/dynamic ssr:false to reduce initial JS bundle — now more impactful with auto-save + toast logic.
+  2. Add a "compare packages" interaction (side-by-side feature comparison toggle in Packages section).
+  3. Add a small "recent updates / changelog" strip (honest, configurable) to show site is actively maintained.
+  4. Add structured FAQ schema (FAQPage JSON-LD) for SEO rich results — currently only Person/ProfessionalService/WebSite schema exists.
+  5. Add a "copy section link" feature on section headers (anchor links for sharing specific sections).
+  6. Consider adding a command palette (Cmd+K) for power-user navigation (extends keyboard shortcuts).
+  7. Add a simple analytics event tracking layer (configurable, privacy-friendly) for button clicks + form interactions.

@@ -1,18 +1,75 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowUpRight, Check, Loader2, AlertCircle, ExternalLink } from "lucide-react";
 import { projectForm, siteConfig } from "@/config/site";
 import { Section, SectionHeader, MonoTag } from "./primitives";
+import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 
 type Status = "idle" | "loading" | "success" | "error";
+
+const DRAFT_KEY = "arya-project-draft";
+const DRAFT_FIELDS = ["name", "contact", "projectType", "projectCondition", "mainNeed", "features", "budget", "timeline", "reference", "notes"] as const;
 
 export function ProjectForm() {
   const [status, setStatus] = useState<Status>("idle");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [whatsappUrl, setWhatsappUrl] = useState<string>("");
   const [serverError, setServerError] = useState<string>("");
+  const [draftRestored, setDraftRestored] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
+  const { toast } = useToast();
+
+  // Restore draft from localStorage on mount
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(DRAFT_KEY);
+      if (saved && formRef.current) {
+        const data = JSON.parse(saved) as Record<string, string>;
+        const form = formRef.current;
+        for (const field of DRAFT_FIELDS) {
+          const el = form.elements.namedItem(field) as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null;
+          if (el && data[field]) {
+            el.value = data[field];
+          }
+        }
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setDraftRestored(true);
+      }
+    } catch {
+      /* localStorage unavailable or corrupt — ignore */
+    }
+  }, []);
+
+  // Auto-save draft on input (debounced via rAF)
+  const saveRaf = useRef<number | null>(null);
+  function handleFormChange() {
+    if (saveRaf.current) cancelAnimationFrame(saveRaf.current);
+    saveRaf.current = requestAnimationFrame(() => {
+      if (!formRef.current) return;
+      const form = formRef.current;
+      const data: Record<string, string> = {};
+      for (const field of DRAFT_FIELDS) {
+        const el = form.elements.namedItem(field) as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null;
+        if (el) data[field] = el.value;
+      }
+      try {
+        localStorage.setItem(DRAFT_KEY, JSON.stringify(data));
+      } catch {
+        /* ignore quota errors */
+      }
+    });
+  }
+
+  // Clear draft on successful submit
+  function clearDraft() {
+    try {
+      localStorage.removeItem(DRAFT_KEY);
+    } catch {
+      /* ignore */
+    }
+  }
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -50,6 +107,11 @@ export function ProjectForm() {
       }
       setWhatsappUrl(data.whatsappUrl);
       setStatus("success");
+      clearDraft();
+      toast({
+        title: "Brief siap dikirim!",
+        description: "Lanjutkan ke WhatsApp untuk mengirimkannya.",
+      });
     } catch {
       setStatus("error");
       setServerError("Tidak dapat terhubung. Coba lagi atau hubungi langsung via WhatsApp.");
@@ -78,12 +140,32 @@ export function ProjectForm() {
           {status === "success" ? (
             <SuccessState whatsappUrl={whatsappUrl} onReset={() => setStatus("idle")} />
           ) : (
-            <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
+            <form ref={formRef} onSubmit={handleSubmit} onChange={handleFormChange} noValidate className="flex flex-col gap-5">
               {/* Honeypot (hidden from users) */}
               <div aria-hidden className="absolute left-[-9999px] h-0 w-0 overflow-hidden">
                 <label htmlFor="website">Website</label>
                 <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" />
               </div>
+
+              {draftRestored && (
+                <div role="status" className="flex items-center gap-2 bg-[var(--teal)] p-2.5 nb-border-2 nb-shadow-sm">
+                  <Check className="h-4 w-4 shrink-0" strokeWidth={3} aria-hidden />
+                  <p className="font-mono-label text-[11px] font-bold uppercase tracking-wider text-ink">
+                    Draft sebelumnya dipulihkan otomatis
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      clearDraft();
+                      formRef.current?.reset();
+                      setDraftRestored(false);
+                    }}
+                    className="ml-auto font-mono-label text-[10px] font-bold uppercase tracking-wider text-ink/60 underline hover:text-ink"
+                  >
+                    Hapus draft
+                  </button>
+                </div>
+              )}
 
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <Field

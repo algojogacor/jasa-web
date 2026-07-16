@@ -1,6 +1,7 @@
 import { ArrowUpRight, Mail, Github, Instagram, MessageCircle } from "lucide-react";
 import { siteConfig, footer } from "@/config/site";
 import { DecorativeShape } from "./primitives";
+import { AvailabilityIndicator } from "./AvailabilityIndicator";
 
 export function Footer() {
   const year = new Date().getFullYear();
@@ -31,15 +32,7 @@ export function Footer() {
             <p className="max-w-xs text-sm leading-relaxed text-cream/70">
               {siteConfig.supportingStatement}
             </p>
-            <div className="inline-flex w-fit items-center gap-2 bg-cream/10 px-3 py-1.5 nb-border-2 border-cream/30">
-              <span
-                aria-hidden
-                className="inline-block h-2.5 w-2.5 rounded-full bg-[var(--teal)]"
-              />
-              <span className="font-mono-label text-xs font-bold uppercase tracking-wider text-cream/80">
-                {siteConfig.availabilityStatus}
-              </span>
-            </div>
+            <AvailabilityIndicator variant="compact" tone="dark" />
           </div>
 
           {/* Nav */}
